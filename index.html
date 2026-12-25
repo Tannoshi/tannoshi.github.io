@@ -69,6 +69,8 @@
       padding: max(20px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
     }
 
+    .side-column { display: contents; }
+
     .topbar {
       display: flex;
       align-items: center;
@@ -454,9 +456,153 @@
     }
 
     @media (min-width: 720px) {
-      .app { padding-top: 34px; }
-      .hero, .hero-inner { min-height: 450px; }
-      .hero-title { max-width: 78%; }
+      .app {
+        width: min(100%, 760px);
+        padding: 30px 24px 38px;
+      }
+      .hero, .hero-inner { min-height: 470px; }
+      .hero-title { max-width: 82%; }
+    }
+
+    @media (min-width: 1024px) {
+      .app {
+        width: min(100%, 1240px);
+        padding: 34px 34px 46px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+        grid-template-areas:
+          "top top"
+          "hero side"
+          "stats side"
+          "error error"
+          "note note"
+          "footer footer";
+        column-gap: 20px;
+        row-gap: 16px;
+        align-items: start;
+      }
+
+      .topbar {
+        grid-area: top;
+        margin-bottom: 2px;
+        padding: 0 2px;
+      }
+
+      .avatar-ring { width: 64px; height: 64px; }
+      .identity h1 { font-size: 27px; }
+      .identity p { font-size: 13px; }
+
+      .hero {
+        grid-area: hero;
+        min-height: 570px;
+      }
+
+      .hero-inner {
+        min-height: 570px;
+        padding: 30px 32px 28px;
+      }
+
+      .hero-photo { object-position: center 16%; }
+
+      .hero-title {
+        max-width: 86%;
+        margin-top: 20px;
+        font-size: clamp(34px, 3.2vw, 46px);
+      }
+
+      .hero-meta {
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .hero-actions {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr);
+        gap: 11px;
+        padding-top: 24px;
+      }
+
+      .btn {
+        min-height: 50px;
+        padding: 0 16px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .btn-full { grid-column: auto; }
+
+      .stats {
+        grid-area: stats;
+        margin: 0;
+        gap: 12px;
+      }
+
+      .stat {
+        padding: 18px 12px 15px;
+        border-radius: 22px;
+      }
+
+      .stat-num { font-size: 28px; }
+      .stat-label { font-size: 12px; }
+
+      .side-column {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        position: sticky;
+        top: 20px;
+      }
+
+      .player-panel {
+        margin: 0;
+        padding: 18px;
+      }
+
+      .panel-title { font-size: 21px; }
+
+      .player-wrap { border-radius: 20px; }
+
+      .player-hint {
+        margin-top: 12px;
+        font-size: 13px;
+      }
+
+      .cover-panel {
+        margin: 0;
+        padding: 20px;
+      }
+
+      .cover {
+        width: 154px;
+        height: 116px;
+        border-radius: 17px;
+      }
+
+      .cover-title { font-size: 15px; }
+
+      .tag { font-size: 13px; }
+
+      .error-box {
+        grid-area: error;
+        margin-top: 0;
+        font-size: 14px;
+      }
+
+      .footnote {
+        grid-area: note;
+        margin: 2px 4px 0;
+        font-size: 13px;
+      }
+
+      .footer {
+        grid-area: footer;
+        margin-top: 4px;
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .app { width: min(100%, 1340px); }
+      .hero, .hero-inner { min-height: 620px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -509,7 +655,7 @@
           </a>
           <button id="refreshBtn" class="btn btn-full" type="button">
             <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-            刷新直播状态
+            刷新直播画面
           </button>
         </div>
       </div>
@@ -530,10 +676,12 @@
       </div>
     </section>
 
+    <div class="side-column">
     <section class="panel player-panel">
       <h2 class="panel-title">实时直播间</h2>
       <div class="player-wrap">
         <iframe
+          id="liveFrame"
           src="https://www.bilibili.com/blackboard/live/live-mobile-playerV3.html?roomId=21756924&danmaku=0"
           title="雪绘Yukie B站直播间"
           allow="autoplay; fullscreen; encrypted-media"
@@ -543,7 +691,7 @@
       <p class="player-hint">播放器由 B 站提供；若手机浏览器拦截内嵌播放，可点上方“进入直播间”。</p>
     </section>
 
-    <section class="panel">
+    <section class="panel cover-panel">
       <h2 id="coverHeading" class="panel-title">直播画面</h2>
       <div class="cover-row">
         <img id="coverImg" class="cover" alt="直播封面" hidden>
@@ -553,15 +701,16 @@
         </div>
       </div>
     </section>
+    </div>
 
     <section id="errorBox" class="error-box" role="alert" hidden>
       <div id="errorText"></div>
     </section>
 
-    <p class="footnote">
-      数据来自 B 站公开直播接口，页面每 60 秒自动刷新。若网络或接口风控导致读取失败，可手动刷新，或直接进入直播间查看。
+    <div class="footnote">
+      <div>播放器会实时加载 B 站直播画面；文字状态接口受跨域或风控限制时，页面会显示最近一次缓存，开播时间可能滞后。点“刷新直播画面”可重载播放器，最新标题和开播时间请以 B 站直播间为准。</div>
       <div id="updatedAt" class="updated">尚未更新</div>
-    </p>
+    </div>
 
     <div class="footer">Yukie Live Status · 非官方粉丝状态页</div>
   </main>
@@ -576,17 +725,17 @@
       const $ = (id) => document.getElementById(id);
       const FALLBACK_ROOM = {
         live_status: 1,
-        title: '高矮闹玩命运扳机！我也要搜打撤？',
-        live_time: '2026-12-25 17:49:53',
+        title: '一起看西游记后传！冲冲2000舰！',
+        live_time: '2026-12-25 20:33:41',
         parent_area_name: '单机游戏',
         area_name: '其他单机',
         tags: '雪绘Yukie,看番,游戏',
-        online: 403734,
-        attention: 488771,
+        online: 199332,
+        attention: 488797,
         user_cover: 'https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg'
       };
-      const FALLBACK_CARD = { data: { follower: 488771 } };
-      const FALLBACK_AT = '2026-12-25 19:06';
+      const FALLBACK_CARD = { data: { follower: 488797 } };
+      const FALLBACK_AT = '2026-12-25 20:33';
 
       const refs = {
         app: document.querySelector('.app'),
@@ -606,7 +755,8 @@
         error: $('errorBox'),
         errorText: $('errorText'),
         updated: $('updatedAt'),
-        refresh: $('refreshBtn')
+        refresh: $('refreshBtn'),
+        liveFrame: $('liveFrame')
       };
 
       let refreshTimer = null;
@@ -650,7 +800,7 @@
         });
       }
 
-      function render(roomJson, cardJson) {
+      function render(roomJson, cardJson, isStale = false) {
         const room = roomJson && roomJson.data ? roomJson.data : {};
         const card = cardJson && cardJson.data ? cardJson.data : {};
         const liveStatus = Number(room.live_status);
@@ -660,11 +810,13 @@
         refs.error.hidden = true;
 
         if (isLive) {
-          setStatus('live', '直播中');
+          setStatus('live', isStale ? '缓存直播中' : '直播中');
           refs.title.textContent = room.title || '正在直播';
           refs.area.textContent = `分区：${room.parent_area_name || '—'} · ${room.area_name || '—'}`;
-          refs.time.textContent = `开播时间：${formatTime(room.live_time)}`;
-          refs.coverHeading.textContent = '当前直播画面';
+          refs.time.textContent = isStale
+            ? `缓存开播时间：${formatTime(room.live_time)}（可能已过期）`
+            : `开播时间：${formatTime(room.live_time)}`;
+          refs.coverHeading.textContent = isStale ? '缓存直播画面' : '当前直播画面';
           document.title = '直播中 · 雪绘Yukie';
         } else if (liveStatus === 0) {
           setStatus('off', '当前未开播');
@@ -787,9 +939,9 @@
           render(roomJson, cardJson);
           lastFetch = Date.now();
         } catch (error) {
-          render({ data: FALLBACK_ROOM }, FALLBACK_CARD);
-          refs.updated.textContent = `实时接口受限，当前显示 ${FALLBACK_AT} 缓存；内嵌播放器为实时画面`;
-          refs.errorText.textContent = 'B 站接口在当前网页环境下可能因跨域或风控无法直接读取。已显示构建时缓存，最新状态请查看内嵌播放器，或点“进入直播间”确认。';
+          render({ data: FALLBACK_ROOM }, FALLBACK_CARD, true);
+          refs.updated.textContent = `实时文字接口受限，当前显示 ${FALLBACK_AT} 缓存；内嵌播放器为实时画面`;
+          refs.errorText.textContent = 'B 站文字接口在当前网页环境下因跨域或风控无法读取，因此标题、开播时间和人气可能停留在缓存。请点“刷新直播画面”重载播放器，或直接进入 B 站直播间确认最新信息。';
           refs.error.hidden = false;
           refs.error.classList.add('show');
         } finally {
@@ -797,12 +949,21 @@
         }
       }
 
-      function startAutoRefresh() {
-        if (refreshTimer) clearInterval(refreshTimer);
-        refreshTimer = setInterval(loadStatus, 60000);
+      function reloadPlayer() {
+        if (!refs.liveFrame) return;
+        const baseUrl = refs.liveFrame.getAttribute('src').split('?')[0];
+        refs.liveFrame.src = `${baseUrl}?roomId=${ROOM_ID}&danmaku=0&_=${Date.now()}`;
       }
 
-      refs.refresh.addEventListener('click', loadStatus);
+      function startAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(loadStatus, 120000);
+      }
+
+      refs.refresh.addEventListener('click', async () => {
+        reloadPlayer();
+        await loadStatus();
+      });
 
       function applyPlayerState(status) {
         if (status === 1) {
@@ -850,4 +1011,3 @@
   </script>
 </body>
 </html>
-<!-- （注：内容由AI生成） -->
