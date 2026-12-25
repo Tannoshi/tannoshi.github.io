@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211321">
+  <title>雪绘Yukie · 直播状态</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d94b68'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E9%9B%AA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+  <style>
+    :root {
+      --ink: #1b1020;
+      --plum: #2a1728;
+      --panel: rgba(43, 24, 43, .72);
+      --panel-strong: rgba(34, 18, 35, .9);
+      --line: rgba(255, 224, 231, .16);
+      --text: #fff6f1;
+      --muted: #e7c7d1;
+      --faint: #c6a7b4;
+      --rose: #ff6f91;
+      --rose-deep: #c93d62;
+      --gold: #f6d98d;
+      --blue: #91a5ff;
+      --shadow: 0 24px 70px rgba(10, 4, 14, .48);
+      --radius-lg: 30px;
+      --radius-md: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--ink);
+      color: var(--text);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { overflow-x: hidden; }
+
+    button, a { font-family: inherit; }
+
+    .bg-photo {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ar28bG36AoizJuxjjjGcABNenHb") center / cover no-repeat;
+      filter: blur(26px) brightness(.42) saturate(1.18);
+      transform: scale(1.12);
+    }
+
+    .bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 76% 8%, rgba(255, 111, 145, .30), transparent 38%),
+        radial-gradient(circle at 12% 78%, rgba(145, 165, 255, .18), transparent 36%),
+        linear-gradient(180deg, rgba(27, 16, 32, .70), rgba(22, 12, 27, .95));
+    }
+
+    .app {
+      width: min(100%, 460px);
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 4px 4px 0;
+    }
+
+    .avatar-ring {
+      position: relative;
+      flex: 0 0 auto;
+      width: 58px;
+      height: 58px;
+      padding: 3px;
+      border-radius: 50%;
+      background: conic-gradient(from 120deg, var(--gold), var(--rose), var(--blue), var(--gold));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+    }
+
+    .avatar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--plum);
+      background: #fff;
+    }
+
+    .status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 3px solid #241324;
+      background: #8d8292;
+    }
+
+    .status-dot.live {
+      background: #ff4f7b;
+      animation: dotPulse 1.8s ease-out infinite;
+    }
+
+    .status-dot.off { background: var(--gold); }
+
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 79, 123, .55); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 79, 123, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 79, 123, 0); }
+    }
+
+    .identity h1 {
+      margin: 0;
+      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+      font-size: 23px;
+      font-weight: 400;
+      letter-spacing: .02em;
+      line-height: 1.2;
+    }
+
+    .identity p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 410px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: #3b2136;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 17%;
+    }
+
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(28, 13, 28, .95) 0%, rgba(28, 13, 28, .74) 40%, rgba(28, 13, 28, .12) 72%, rgba(28, 13, 28, .04) 100%),
+        linear-gradient(0deg, rgba(24, 12, 25, .88), rgba(24, 12, 25, .08) 48%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      min-height: 410px;
+      padding: 22px 20px 20px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      min-height: 32px;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(20, 10, 20, .58);
+      color: #ead7df;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .status-pill.live {
+      color: #fff;
+      border-color: rgba(255, 255, 255, .24);
+      background: linear-gradient(135deg, rgba(255, 79, 123, .96), rgba(201, 61, 98, .92));
+      box-shadow: 0 10px 24px rgba(201, 61, 98, .30);
+    }
+
+    .status-pill.off {
+      color: #ffe8b7;
+      background: rgba(54, 39, 27, .68);
+    }
+
+    .status-pill.unknown { color: #e2d2e6; }
+
+    .live-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .status-pill.live .live-bars { display: inline-flex; }
+
+    .live-bars span {
+      width: 3px;
+      height: 100%;
+      border-radius: 99px;
+      background: currentColor;
+      animation: eq 1s ease-in-out infinite;
+    }
+
+    .live-bars span:nth-child(2) { animation-delay: .18s; }
+    .live-bars span:nth-child(3) { animation-delay: .36s; }
+
+    @keyframes eq {
+      0%, 100% { transform: scaleY(.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    .hero-title {
+      max-width: 88%;
+      margin: 17px 0 10px;
+      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+      font-size: clamp(25px, 6.6vw, 32px);
+      font-weight: 400;
+      line-height: 1.28;
+      letter-spacing: .015em;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, .48);
+    }
+
+    .hero-meta {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 47px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      color: var(--text);
+      background: rgba(31, 15, 32, .58);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .btn:hover { border-color: rgba(255, 214, 225, .34); }
+    .btn:active { transform: scale(.975); }
+
+    .btn-primary {
+      border-color: rgba(255, 196, 210, .36);
+      background: linear-gradient(135deg, #ff7a98, #d94368);
+      box-shadow: 0 13px 28px rgba(217, 67, 104, .34);
+    }
+
+    .btn-full { grid-column: 1 / -1; }
+
+    .btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+
+    .refresh-icon { transition: transform .5s ease; }
+    .is-loading .refresh-icon { animation: spin .8s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat {
+      padding: 14px 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .stat-num {
+      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+      color: var(--gold);
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 5px;
+      color: var(--faint);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    .player-panel { padding: 14px; }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #120914;
+    }
+
+    .player-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-hint {
+      margin: 10px 2px 0;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      margin-top: 14px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      box-shadow: 0 16px 44px rgba(10, 4, 14, .24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .panel-title {
+      margin: 0 0 13px;
+      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+      font-size: 19px;
+      font-weight: 400;
+    }
+
+    .cover-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .cover[hidden] { display: none; }
+
+    .cover {
+      width: 116px;
+      height: 87px;
+      flex: 0 0 auto;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #2a1728;
+    }
+
+    .cover-info { min-width: 0; flex: 1; }
+
+    .cover-title {
+      display: -webkit-box;
+      overflow: hidden;
+      color: #fff1f5;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .tag {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .075);
+      color: #f2d6e0;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 15px;
+      border: 1px solid rgba(255, 174, 190, .28);
+      border-radius: 18px;
+      background: rgba(91, 31, 48, .42);
+      color: #ffd9e2;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .error-box.show { display: block; }
+
+    .footnote {
+      margin: 15px 4px 0;
+      color: #c3a5b3;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .updated {
+      margin-top: 8px;
+      color: #a98d9b;
+      font-size: 11px;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      color: #9f8492;
+      font-size: 11px;
+      letter-spacing: .06em;
+    }
+
+    @media (min-width: 720px) {
+      .app { padding-top: 34px; }
+      .hero, .hero-inner { min-height: 450px; }
+      .hero-title { max-width: 78%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-veil" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="avatar-ring">
+        <img class="avatar" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqOfbfonmo3dptxYBfkcJO31n6f" alt="雪绘Yukie头像">
+        <span id="statusDot" class="status-dot unknown" aria-hidden="true"></span>
+      </div>
+      <div class="identity">
+        <h1>雪绘Yukie</h1>
+        <p>UID 56748733 · 直播间 21756924</p>
+      </div>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <img class="hero-photo" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QL95boPQDoW0gfxv2nMcNZ6gnnf" alt="雪绘Yukie立绘风格形象">
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div id="statusPill" class="status-pill unknown">
+          <span class="live-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="statusText">正在读取状态</span>
+        </div>
+        <h2 id="liveTitle" class="hero-title">正在连接 B 站直播间…</h2>
+        <div class="hero-meta">
+          <div id="liveArea">分区：—</div>
+          <div id="liveTime">开播时间：—</div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://live.bilibili.com/21756924" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16-3v16L4 17V7z"/><path d="M4 7v10"/><path d="M10 9l5 3-5 3V9z"/></svg>
+            进入直播间
+          </a>
+          <a class="btn" href="https://space.bilibili.com/56748733" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+            B站主页
+          </a>
+          <button id="refreshBtn" class="btn btn-full" type="button">
+            <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            刷新直播状态
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="直播数据">
+      <div class="stat">
+        <div id="statPopular" class="stat-num">--</div>
+        <div class="stat-label">人气值</div>
+      </div>
+      <div class="stat">
+        <div id="statRoomFollow" class="stat-num">--</div>
+        <div class="stat-label">房间关注</div>
+      </div>
+      <div class="stat">
+        <div id="statFans" class="stat-num">--</div>
+        <div class="stat-label">主页粉丝</div>
+      </div>
+    </section>
+
+    <section class="panel player-panel">
+      <h2 class="panel-title">实时直播间</h2>
+      <div class="player-wrap">
+        <iframe
+          src="https://www.bilibili.com/blackboard/live/live-mobile-playerV3.html?roomId=21756924&danmaku=0"
+          title="雪绘Yukie B站直播间"
+          allow="autoplay; fullscreen; encrypted-media"
+          scrolling="no"
+          loading="lazy"></iframe>
+      </div>
+      <p class="player-hint">播放器由 B 站提供；若手机浏览器拦截内嵌播放，可点上方“进入直播间”。</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="coverHeading" class="panel-title">直播画面</h2>
+      <div class="cover-row">
+        <img id="coverImg" class="cover" alt="直播封面" hidden>
+        <div class="cover-info">
+          <div id="coverTitle" class="cover-title">暂无标题</div>
+          <div id="tagList" class="tags"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="errorBox" class="error-box" role="alert" hidden>
+      <div id="errorText"></div>
+    </section>
+
+    <p class="footnote">
+      数据来自 B 站公开直播接口，页面每 60 秒自动刷新。若网络或接口风控导致读取失败，可手动刷新，或直接进入直播间查看。
+      <div id="updatedAt" class="updated">尚未更新</div>
+    </p>
+
+    <div class="footer">Yukie Live Status · 非官方粉丝状态页</div>
+  </main>
+
+  <script>
+    (() => {
+      const ROOM_ID = '21756924';
+      const MID = '56748733';
+      const ROOM_API = `https://api.live.bilibili.com/room/v1/Room/get_info?room_id=${ROOM_ID}`;
+      const CARD_API = `https://api.bilibili.com/x/web-interface/card?mid=${MID}`;
+
+      const $ = (id) => document.getElementById(id);
+      const FALLBACK_ROOM = {
+        live_status: 1,
+        title: '高矮闹玩命运扳机！我也要搜打撤？',
+        live_time: '2026-12-25 17:49:53',
+        parent_area_name: '单机游戏',
+        area_name: '其他单机',
+        tags: '雪绘Yukie,看番,游戏',
+        online: 403734,
+        attention: 488771,
+        user_cover: 'https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg'
+      };
+      const FALLBACK_CARD = { data: { follower: 488771 } };
+      const FALLBACK_AT = '2026-12-25 19:06';
+
+      const refs = {
+        app: document.querySelector('.app'),
+        dot: $('statusDot'),
+        pill: $('statusPill'),
+        statusText: $('statusText'),
+        title: $('liveTitle'),
+        area: $('liveArea'),
+        time: $('liveTime'),
+        popular: $('statPopular'),
+        roomFollow: $('statRoomFollow'),
+        fans: $('statFans'),
+        coverHeading: $('coverHeading'),
+        cover: $('coverImg'),
+        coverTitle: $('coverTitle'),
+        tags: $('tagList'),
+        error: $('errorBox'),
+        errorText: $('errorText'),
+        updated: $('updatedAt'),
+        refresh: $('refreshBtn')
+      };
+
+      let refreshTimer = null;
+      let lastFetch = 0;
+
+      function formatCount(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return '--';
+        if (n >= 100000000) return `${(n / 100000000).toFixed(1).replace(/\.0$/, '')}亿`;
+        if (n >= 10000) return `${(n / 10000).toFixed(1).replace(/\.0$/, '')}万`;
+        return String(n);
+      }
+
+      function formatTime(value) {
+        if (!value) return '—';
+        const date = new Date(String(value).replace(/-/g, '/'));
+        if (Number.isNaN(date.getTime())) return value;
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function setStatus(kind, text) {
+        refs.pill.className = `status-pill ${kind}`;
+        refs.statusText.textContent = text;
+        refs.dot.className = `status-dot ${kind === 'live' ? 'live' : kind === 'off' ? 'off' : 'unknown'}`;
+      }
+
+      function renderTags(tagText) {
+        refs.tags.replaceChildren();
+        const tags = String(tagText || '')
+          .split(/[,，]/)
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .slice(0, 6);
+
+        tags.forEach((tag) => {
+          const span = document.createElement('span');
+          span.className = 'tag';
+          span.textContent = tag;
+          refs.tags.appendChild(span);
+        });
+      }
+
+      function render(roomJson, cardJson) {
+        const room = roomJson && roomJson.data ? roomJson.data : {};
+        const card = cardJson && cardJson.data ? cardJson.data : {};
+        const liveStatus = Number(room.live_status);
+        const isLive = liveStatus === 1;
+
+        refs.error.classList.remove('show');
+        refs.error.hidden = true;
+
+        if (isLive) {
+          setStatus('live', '直播中');
+          refs.title.textContent = room.title || '正在直播';
+          refs.area.textContent = `分区：${room.parent_area_name || '—'} · ${room.area_name || '—'}`;
+          refs.time.textContent = `开播时间：${formatTime(room.live_time)}`;
+          refs.coverHeading.textContent = '当前直播画面';
+          document.title = '直播中 · 雪绘Yukie';
+        } else if (liveStatus === 0) {
+          setStatus('off', '当前未开播');
+          refs.title.textContent = '今天也在摸鱼的雪王暂时不在直播间';
+          refs.area.textContent = `最近分区：${room.parent_area_name || '—'} · ${room.area_name || '—'}`;
+          refs.time.textContent = '开播时间：—';
+          refs.coverHeading.textContent = '最近直播画面';
+          document.title = '未开播 · 雪绘Yukie';
+        } else {
+          setStatus('unknown', '状态未知');
+          refs.title.textContent = '暂时无法确认直播状态';
+          refs.area.textContent = '分区：—';
+          refs.time.textContent = '开播时间：—';
+          refs.coverHeading.textContent = '直播画面';
+          document.title = '雪绘Yukie · 直播状态';
+        }
+
+        refs.popular.textContent = formatCount(room.online);
+        refs.roomFollow.textContent = formatCount(room.attention);
+        refs.fans.textContent = formatCount(card.follower);
+
+        const cover = room.user_cover || room.keyframe || '';
+        if (cover) {
+          refs.cover.hidden = false;
+          refs.cover.style.display = '';
+          refs.cover.src = cover;
+          refs.cover.alt = room.title || '雪绘Yukie直播封面';
+        } else {
+          refs.cover.hidden = true;
+          refs.cover.style.display = 'none';
+        }
+
+        refs.coverTitle.textContent = room.title || (isLive ? '直播标题暂未返回' : '暂无最近直播标题');
+        renderTags(room.tags);
+
+        const now = new Date();
+        refs.updated.textContent = `最近更新：${now.toLocaleTimeString('zh-CN', { hour12: false })}`;
+      }
+
+      function showError(message) {
+        refs.errorText.textContent = message;
+        refs.error.hidden = false;
+        refs.error.classList.add('show');
+        setStatus('unknown', '读取失败');
+        refs.title.textContent = '接口暂时没有返回状态';
+      }
+
+      function fetchWithTimeout(url, timeout = 9000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        return fetch(url, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json, text/plain, */*' }
+        }).finally(() => clearTimeout(timer));
+      }
+
+      function jsonp(url, timeout = 9000) {
+        return new Promise((resolve, reject) => {
+          const callbackName = `__yukieJsonp_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('JSONP 请求超时'));
+          }, timeout);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[callbackName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
+
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('JSONP 网络请求失败'));
+          };
+
+          script.src = `${url}${url.includes('?') ? '&' : '?'}jsonp=${callbackName}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function loadStatus() {
+        refs.app.classList.add('is-loading');
+        try {
+          const [roomResult, cardResult] = await Promise.allSettled([
+            fetchWithTimeout(ROOM_API).then((r) => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.json();
+            }),
+            fetchWithTimeout(CARD_API).then((r) => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.json();
+            })
+          ]);
+
+          let roomJson = roomResult.status === 'fulfilled' ? roomResult.value : null;
+          let cardJson = cardResult.status === 'fulfilled' ? cardResult.value : null;
+
+          if (!roomJson || roomJson.code !== 0) {
+            roomJson = await jsonp(ROOM_API);
+          }
+
+          if (!cardJson || cardJson.code !== 0) {
+            try {
+              cardJson = await jsonp(CARD_API);
+            } catch (_) {
+              cardJson = null;
+            }
+          }
+
+          if (!roomJson || roomJson.code !== 0) {
+            throw new Error(roomJson && roomJson.message ? roomJson.message : '直播接口返回异常');
+          }
+
+          render(roomJson, cardJson);
+          lastFetch = Date.now();
+        } catch (error) {
+          render({ data: FALLBACK_ROOM }, FALLBACK_CARD);
+          refs.updated.textContent = `实时接口受限，当前显示 ${FALLBACK_AT} 缓存；内嵌播放器为实时画面`;
+          refs.errorText.textContent = 'B 站接口在当前网页环境下可能因跨域或风控无法直接读取。已显示构建时缓存，最新状态请查看内嵌播放器，或点“进入直播间”确认。';
+          refs.error.hidden = false;
+          refs.error.classList.add('show');
+        } finally {
+          refs.app.classList.remove('is-loading');
+        }
+      }
+
+      function startAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(loadStatus, 60000);
+      }
+
+      refs.refresh.addEventListener('click', loadStatus);
+
+      function applyPlayerState(status) {
+        if (status === 1) {
+          setStatus('live', '直播中');
+          refs.updated.textContent = '已由 B 站播放器回报实时直播状态';
+        } else if (status === 0) {
+          setStatus('off', '当前未开播');
+          refs.title.textContent = '当前没有在直播';
+          refs.time.textContent = '开播时间：—';
+          refs.updated.textContent = '已由 B 站播放器回报：当前关播';
+        } else if (status === 2) {
+          setStatus('off', '回放/轮播中');
+          refs.title.textContent = '当前为回放或轮播内容';
+          refs.updated.textContent = '已由 B 站播放器回报：回放/轮播状态';
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        let message = event.data;
+        if (typeof message === 'string') {
+          if (!message.startsWith('playerOperation-')) return;
+          try {
+            message = JSON.parse(message.slice('playerOperation-'.length));
+          } catch (_) {
+            return;
+          }
+        }
+        if (message && message.type === 'liveStateChange' && message.value && Number.isInteger(message.value.status)) {
+          applyPlayerState(message.value.status);
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - lastFetch > 30000) loadStatus();
+      });
+
+      refs.cover.addEventListener('error', () => {
+        refs.cover.hidden = true;
+        refs.cover.style.display = 'none';
+      });
+
+      loadStatus();
+      startAutoRefresh();
+    })();
+  </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
