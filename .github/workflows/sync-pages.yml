@@ -9,16 +9,16 @@ permissions:
 
 jobs:
   sync:
+    if: "github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[sync]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch updated pages
+      - name: Fetch pages from CDN
         run: |
           set -euo pipefail
           mkdir -p lbal
           curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/OsyUFk1MHH" -o index.html
           curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/t6lSwSJF3C" -o lbal/index.html
-          ls -l index.html lbal/index.html
       - name: Commit and push
         run: |
           set -euo pipefail
@@ -26,5 +26,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
-          git commit -m 'chore: sync lbal page and home button'
+          git commit -m 'chore: sync pages from CDN'
           git push
