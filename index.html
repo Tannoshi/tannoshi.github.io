@@ -986,7 +986,7 @@
     </section>
 
     <div class="footnote">
-      <div id="noteText">播放器会实时加载 B 站直播画面；文字接口受跨域或风控限制时，页面会退回最近一次成功读取的数据，并标明缓存时间。最新标题与开播时间以 B 站直播间为准。快捷键：R 刷新状态 · C 复制直播间链接。</div>
+      <div id="noteText">标题、分区、开播时间、人气与粉丝数来自仓库里的直播快照，由 GitHub Actions 每 5 分钟抓取一次，所以最多会比直播间晚几分钟；播放器是 B 站官方的实时画面。快捷键：R 刷新状态 · C 复制直播间链接。</div>
     </div>
 
     <div class="footer">Yukie Live Status · 非官方粉丝状态页</div>
@@ -1002,6 +1002,9 @@
       const CARD_API = 'https://api.bilibili.com/x/web-interface/card?mid=' + MID;
       const ROOM_URL = 'https://live.bilibili.com/' + ROOM_ID;
       const CACHE_KEY = 'yukie:live:cache:v2';
+      /* 数据主源：仓库里由 GitHub Actions 每 5 分钟刷新的快照（同域、国内可达） */
+      const SNAPSHOT_URL = 'live.json';
+      const SNAPSHOT_MAX_AGE = 15 * 60 * 1000;
 
       const FALLBACK_ROOM = {
         live_status: 1,
@@ -1194,7 +1197,8 @@
           document.title = '雪绘Yukie · 直播状态';
         }
 
-        refs.popular.textContent = formatCount(room.online);
+        /* 未开播时在线人数一定是 0，直接显示破折号比显示 0 更清楚 */
+        refs.popular.textContent = isOff ? '—' : formatCount(room.online);
         refs.roomFollow.textContent = formatCount(room.attention);
         refs.fans.textContent = formatCount(card && card.follower);
 
@@ -1235,9 +1239,9 @@
           refs.dur.textContent = '—';
         }
         if (cachedOnly) {
-          refs.updated.textContent = '未取到接口数据';
+          refs.updated.textContent = '未取到数据';
         } else if (declined) {
-          refs.updated.textContent = '接口受限 · ' + relativeText(Date.now() - dataStamp);
+          refs.updated.textContent = '快照延迟 · ' + relativeText(Date.now() - dataStamp);
         } else {
           refs.updated.textContent = relativeText(Date.now() - dataStamp);
         }
@@ -1293,6 +1297,15 @@
         });
       }
 
+      /* ---------- 快照 ---------- */
+      async function getSnapshot() {
+        /* 带上时间戳绕过 CDN 缓存，每次刷新都拿最新的一份 */
+        const res = await fetchJson(SNAPSHOT_URL + '?t=' + Date.now(), 7000);
+        if (!res || !res.room || !res.room.data) throw new Error('快照格式异常');
+        return res;
+      }
+
+      /* ---------- 直连（快照不可用时的第二级） ---------- */
       async function getRoom() {
         try {
           const data = await fetchJson(ROOM_API);
@@ -1334,33 +1347,54 @@
         }
 
         try {
-          const [roomRes, cardRes] = await Promise.allSettled([getRoom(), getCard()]);
-          if (roomRes.status !== 'fulfilled') throw roomRes.reason;
-          const room = roomRes.value.data || {};
-          const card = cardRes.status === 'fulfilled' ? (cardRes.value.data || {}) : {};
+          /* 一级：仓库快照（同域，国内也不受跨域影响） */
+          const snap = await getSnapshot();
+          const stamp = new Date(snap.serverTime).getTime();
+          const age = Number.isFinite(stamp) ? Math.max(0, Date.now() - stamp) : SNAPSHOT_MAX_AGE;
+          const room = snap.room.data || {};
+          const card = (snap.card && snap.card.data) || {};
 
-          declined = false;
+          declined = age > SNAPSHOT_MAX_AGE;
           cachedOnly = false;
           failStreak = 0;
-          dataStamp = Date.now();
+          dataStamp = Number.isFinite(stamp) ? stamp : Date.now();
           saveCache(room, card);
-          showError('');
-          render(room, card, false);
-        } catch (error) {
-          declined = true;
-          failStreak += 1;
-          const cache = loadCache();
-          if (cache) {
+          showError(declined
+            ? '这份数据快照是 ' + relativeText(age) + '的（GitHub 定时任务可能被延迟），内容仍是真实的直播数据；播放器一直是实时画面。'
+            : '');
+          render(room, card, declined);
+        } catch (snapshotError) {
+          /* 二级：快照读不到（本地直接开文件、或仓库还没跑起来），退回直连接口 */
+          try {
+            const [roomRes, cardRes] = await Promise.allSettled([getRoom(), getCard()]);
+            if (roomRes.status !== 'fulfilled') throw roomRes.reason;
+            const room = roomRes.value.data || {};
+            const card = cardRes.status === 'fulfilled' ? (cardRes.value.data || {}) : {};
+
+            declined = false;
             cachedOnly = false;
-            dataStamp = cache.ts;
-            render(cache.room, cache.card, true);
-            showError('暂时读不到 B 站文字接口（跨域或风控限制），页面上显示的是 ' + relativeText(Date.now() - cache.ts) + '读到并缓存的真实数据；内嵌播放器仍是实时画面。');
-          } else {
-            cachedOnly = true;
+            failStreak = 0;
             dataStamp = Date.now();
-            const room = Object.assign({}, FALLBACK_ROOM, { live_status: -1 });
-            render(room, FALLBACK_CARD.data, true);
-            showError('暂时读不到 B 站接口，先展示上一次的公开数据；点「刷新状态」重试，或直接进入直播间确认最新情况。');
+            saveCache(room, card);
+            showError('');
+            render(room, card, false);
+          } catch (error) {
+            /* 三级：本地缓存 → 四级：占位数据 */
+            declined = true;
+            failStreak += 1;
+            const cache = loadCache();
+            if (cache) {
+              cachedOnly = false;
+              dataStamp = cache.ts;
+              render(cache.room, cache.card, true);
+              showError('暂时读不到直播数据（快照未部署或接口受限），页面上显示的是 ' + relativeText(Date.now() - cache.ts) + '缓存的真实数据；内嵌播放器仍是实时画面。');
+            } else {
+              cachedOnly = true;
+              dataStamp = Date.now();
+              const room = Object.assign({}, FALLBACK_ROOM, { live_status: -1 });
+              render(room, FALLBACK_CARD.data, true);
+              showError('暂时读不到直播数据，先展示上一次的公开数据；点「刷新状态」重试，或直接进入直播间确认最新情况。');
+            }
           }
         } finally {
           refs.app.classList.remove('is-loading');

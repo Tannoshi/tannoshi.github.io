@@ -1,0 +1,221 @@
+{
+  "room": {
+    "code": 0,
+    "msg": "ok",
+    "message": "ok",
+    "data": {
+      "uid": 56748733,
+      "room_id": 21756924,
+      "short_id": 0,
+      "attention": 488986,
+      "online": 0,
+      "is_portrait": false,
+      "description": "",
+      "live_status": 0,
+      "area_id": 235,
+      "parent_area_id": 6,
+      "parent_area_name": "单机游戏",
+      "old_area_id": 1,
+      "background": "https://i0.hdslb.com/bfs/live/room_bg/3898e4ad0a09738a601e0ea596502db5619b5d01.png",
+      "title": "一起看西游记后传！冲冲2000舰！",
+      "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg",
+      "keyframe": "",
+      "is_strict_room": false,
+      "live_time": "0000-00-00 00:00:00",
+      "tags": "雪绘Yukie,看番,游戏",
+      "is_anchor": 0,
+      "room_silent_type": "wealth",
+      "room_silent_level": 1,
+      "room_silent_second": -1,
+      "area_name": "其他单机",
+      "pendants": "",
+      "area_pendants": "",
+      "hot_words": [
+        "2333333",
+        "喂，妖妖零吗",
+        "红红火火恍恍惚惚",
+        "FFFFFFFFFF",
+        "Yooooooo",
+        "啪啪啪啪啪",
+        "666666666",
+        "老司机带带我",
+        "你为什么这么熟练啊",
+        "gg",
+        "prprpr",
+        "向大佬低头",
+        "请大家注意弹幕礼仪哦！",
+        "还有这种操作！",
+        "囍",
+        "打call",
+        "你气不气？",
+        "队友呢？"
+      ],
+      "hot_words_status": 0,
+      "verify": "",
+      "new_pendants": {
+        "frame": {
+          "name": "千人舰队主播头像",
+          "value": "https://i0.hdslb.com/bfs/vc/40862cd8245b1742bdc9f2b563fcae1335e6fa6c.png",
+          "position": 0,
+          "desc": "",
+          "area": 0,
+          "area_old": 0,
+          "bg_color": "",
+          "bg_pic": "",
+          "use_old_area": false
+        },
+        "badge": {
+          "name": "v_person",
+          "position": 3,
+          "value": "",
+          "desc": "bilibili 直播高能主播"
+        },
+        "mobile_frame": {
+          "name": "千人舰队主播头像",
+          "value": "https://i0.hdslb.com/bfs/vc/40862cd8245b1742bdc9f2b563fcae1335e6fa6c.png",
+          "position": 0,
+          "desc": "",
+          "area": 0,
+          "area_old": 0,
+          "bg_color": "",
+          "bg_pic": "",
+          "use_old_area": false
+        },
+        "mobile_badge": null
+      },
+      "up_session": "",
+      "pk_status": 0,
+      "pk_id": 0,
+      "battle_id": 0,
+      "allow_change_area_time": 0,
+      "allow_upload_cover_time": 0,
+      "studio_info": {
+        "status": 0,
+        "master_list": []
+      }
+    }
+  },
+  "card": {
+    "code": 0,
+    "message": "OK",
+    "ttl": 1,
+    "data": {
+      "card": {
+        "mid": "56748733",
+        "name": "雪绘Yukie",
+        "approve": false,
+        "sex": "保密",
+        "rank": "10000",
+        "face": "https://i1.hdslb.com/bfs/face/e0113d3eb1bbf3959f9bea56a806b013107334b7.jpg",
+        "face_nft": 0,
+        "face_nft_type": 0,
+        "DisplayRank": "0",
+        "regtime": 0,
+        "spacesta": 0,
+        "birthday": "",
+        "place": "",
+        "description": "",
+        "article": 0,
+        "attentions": [],
+        "fans": 488986,
+        "friend": 685,
+        "attention": 685,
+        "sign": "随缘直播、只会摸鱼的至尊雪王！商务合作：bd@vrp.live",
+        "level_info": {
+          "current_level": 6,
+          "current_min": 0,
+          "current_exp": 0,
+          "next_exp": 0
+        },
+        "pendant": {
+          "pid": 620444601,
+          "name": "雪绘收藏集头像框",
+          "image": "https://i1.hdslb.com/bfs/garb/open/0e7de3c84ee1f151e0ef1899018d0c64e75b0db3.png",
+          "expire": 0,
+          "image_enhance": "https://i1.hdslb.com/bfs/garb/open/0e7de3c84ee1f151e0ef1899018d0c64e75b0db3.png",
+          "image_enhance_frame": "",
+          "n_pid": 1718607363001
+        },
+        "nameplate": {
+          "nid": 0,
+          "name": "",
+          "image": "",
+          "image_small": "",
+          "level": "",
+          "condition": ""
+        },
+        "Official": {
+          "role": 2,
+          "title": "bilibili 直播高能主播",
+          "desc": "",
+          "type": 0
+        },
+        "official_verify": {
+          "type": 0,
+          "desc": "bilibili 直播高能主播"
+        },
+        "vip": {
+          "type": 2,
+          "status": 1,
+          "due_date": 1834502400000,
+          "vip_pay_type": 1,
+          "theme_type": 0,
+          "label": {
+            "path": "http://i0.hdslb.com/bfs/vip/label_annual.png",
+            "text": "年度大会员",
+            "label_theme": "annual_vip",
+            "text_color": "#FFFFFF",
+            "bg_style": 1,
+            "bg_color": "#FB7299",
+            "border_color": "",
+            "use_img_label": true,
+            "img_label_uri_hans": "https://i0.hdslb.com/bfs/activity-plat/static/20220608/e369244d0b14644f5e1a06431e22a4d5/0DFy9BHgwE.gif",
+            "img_label_uri_hant": "",
+            "img_label_uri_hans_static": "https://i0.hdslb.com/bfs/vip/8d7e624d13d3e134251e4174a7318c19a8edbd71.png",
+            "img_label_uri_hant_static": "https://i0.hdslb.com/bfs/activity-plat/static/20220614/e369244d0b14644f5e1a06431e22a4d5/uckjAv3Npy.png",
+            "label_id": -22,
+            "label_goto": {
+              "mobile": "https://big.bilibili.com/mobile/index?navhide=1&from_spmid=vipicon",
+              "pc_web": "https://account.bilibili.com/big?from_spmid=vipicon"
+            },
+            "img_label_uri_i18n": "",
+            "img_label_uri_i18n_static": "",
+            "label_type": 2
+          },
+          "avatar_subscript": 1,
+          "nickname_color": "#FB7299",
+          "role": 3,
+          "avatar_subscript_url": "",
+          "tv_vip_status": 1,
+          "tv_vip_pay_type": 0,
+          "tv_due_date": 1822406400,
+          "avatar_icon": {
+            "icon_type": 1,
+            "icon_resource": {}
+          },
+          "ott_info": {
+            "vip_type": 1,
+            "pay_type": 0,
+            "pay_channel_id": "",
+            "status": 1,
+            "overdue_time": 1822406400
+          },
+          "super_vip": {
+            "is_super_vip": true
+          },
+          "vipType": 2,
+          "vipStatus": 1
+        },
+        "is_senior_member": 0,
+        "name_render": null
+      },
+      "following": false,
+      "archive_count": 1726,
+      "article_count": 0,
+      "follower": 488986,
+      "like_num": 6336022
+    }
+  },
+  "serverTime": "2026-12-26T05:53:23.067Z",
+  "source": "github-actions"
+}

@@ -1,0 +1,39 @@
+name: 直播快照
+
+on:
+  schedule:
+    # 每 5 分钟抓一次（GitHub 的定时任务本身会有 1~5 分钟浮动）
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 抓取 B 站直播数据
+        run: node scripts/fetch-live.js
+
+      - name: 提交更新
+        run: |
+          if [ -z "$(git status --porcelain live.json)" ]; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "live-snapshot-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live.json
+          git commit -m "chore: 更新直播快照 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
