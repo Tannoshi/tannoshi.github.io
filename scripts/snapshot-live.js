@@ -50,6 +50,8 @@ async function getBuvid() {
     const json = await res.json();
     const d = (json && json.data) || {};
     const parts = [];
+    // 本机调试时可用 BILI_SESSDATA 提高额度；GitHub Actions 上不设该变量，保持匿名
+    if (process.env.BILI_SESSDATA) parts.push('SESSDATA=' + process.env.BILI_SESSDATA);
     if (d.b_3) parts.push('buvid3=' + d.b_3);
     if (d.b_4) parts.push('buvid4=' + d.b_4);
     COOKIE = parts.join('; ');
