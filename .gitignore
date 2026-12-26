@@ -1,0 +1,4 @@
+# 备份文件不入库
+lbal/*.bak-v5
+Thumbs.db
+.DS_Store

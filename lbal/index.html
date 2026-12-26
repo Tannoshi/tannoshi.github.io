@@ -392,36 +392,13 @@
 
 <div class="tip" id="tip"></div>
 
-<!-- 静态资源加载：线上走 CDN，本地直接读同目录文件，两边互相回退 -->
-<script>
-(function () {
-  var FILES = ['icons.js', 'data.js', 'wiki.js', 'items.js', 'symbols.js', 'game.js'];
-  var CDN = {
-    'icons.js': 'https://aka.doubaocdn.com/s/f7DvBYALpF',
-    'data.js': 'https://aka.doubaocdn.com/s/qiwZ79irUo',
-    'wiki.js': 'https://aka.doubaocdn.com/s/zmYscGmCKi',
-    'items.js': 'https://aka.doubaocdn.com/s/a9VSonrgZr',
-    'symbols.js': 'https://aka.doubaocdn.com/s/1kgWQ2bRC6',
-    'game.js': 'https://aka.doubaocdn.com/s/yC312yaM8A'
-  };
-  var online = /^http/.test(location.protocol);
-  var i = 0;
-  function next() {
-    if (i >= FILES.length) return;
-    var name = FILES[i++];
-    var tries = online ? [CDN[name], name] : [name, CDN[name]];
-    (function attempt(k) {
-      if (k >= tries.length) { next(); return; }
-      var s = document.createElement('script');
-      s.src = tries[k];
-      s.onload = next;
-      s.onerror = function () { attempt(k + 1); };
-      document.head.appendChild(s);
-    })(0);
-  }
-  next();
-})();
-</script>
+<!-- 静态资源全部同目录加载（仓库自持，不依赖外部链接） -->
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="wiki.js"></script>
+<script src="items.js"></script>
+<script src="symbols.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
 
