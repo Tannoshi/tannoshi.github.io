@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#150c19">
-  <meta name="description" content="雪绘Yukie 的直播状态与实时直播间，非官方粉丝状态页">
+  <meta name="description" content="我关注的 B 站主播里，谁正在直播 —— 在播主播墙与实时直播间，非官方粉丝页">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="雪绘Yukie 直播状态">
-  <meta property="og:title" content="雪绘Yukie · 直播状态">
-  <meta property="og:description" content="开播状态、分区、已播时长与人气数据一览，内嵌实时直播间。">
+  <meta property="og:site_name" content="关注在播墙">
+  <meta property="og:title" content="关注中正在直播的主播">
+  <meta property="og:description" content="我关注的 B 站主播里，谁正在直播，一屏看完。">
   <meta property="og:image" content="https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <title>雪绘Yukie · 直播状态</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d94b68'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E9%9B%AA%3C/text%3E%3C/svg%3E">
+  <title>关注在播墙 · 直播状态</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d94b68'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E7%9B%B4%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
   <style>
     :root {
       --ink: #120a17;
@@ -31,9 +32,10 @@
       --glass: linear-gradient(158deg, rgba(61, 34, 59, .74) 0%, rgba(26, 14, 33, .88) 62%, rgba(22, 12, 28, .94) 100%);
       --shadow-lg: 0 30px 76px rgba(8, 3, 12, .52);
       --shadow-sm: 0 14px 34px rgba(8, 3, 12, .34);
-      --radius-xl: 32px;
-      --radius-lg: 24px;
-      --radius-md: 18px;
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
     }
 
     * { box-sizing: border-box; }
@@ -42,12 +44,13 @@
 
     body {
       margin: 0;
-      min-height: 100%;
+      height: 100vh;
+      height: 100dvh;
       background: var(--ink);
       color: var(--text);
       font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     button, a, input { font-family: inherit; }
@@ -59,7 +62,7 @@
       inset: -8%;
       z-index: -2;
       background: url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ar28bG36AoizJuxjjjGcABNenHb") center 22% / cover no-repeat;
-      filter: blur(34px) brightness(.34) saturate(1.22);
+      filter: blur(38px) brightness(.32) saturate(1.2);
       transform: scale(1.06);
     }
 
@@ -68,9 +71,9 @@
       inset: 0;
       z-index: -1;
       background:
-        radial-gradient(760px 460px at 82% -6%, rgba(255, 111, 145, .26), transparent 70%),
-        radial-gradient(680px 520px at 4% 96%, rgba(157, 176, 255, .14), transparent 68%),
-        linear-gradient(178deg, rgba(18, 10, 23, .74) 0%, rgba(14, 8, 19, .93) 56%, rgba(10, 6, 14, .98) 100%);
+        radial-gradient(760px 460px at 84% -8%, rgba(255, 111, 145, .24), transparent 70%),
+        radial-gradient(680px 520px at 2% 98%, rgba(157, 176, 255, .13), transparent 68%),
+        linear-gradient(178deg, rgba(18, 10, 23, .76) 0%, rgba(14, 8, 19, .93) 56%, rgba(10, 6, 14, .98) 100%);
     }
 
     .bg-grain {
@@ -83,100 +86,121 @@
       background-size: 3px 3px;
     }
 
-    /* ---------- 容器 ---------- */
-    .app {
-      width: min(100%, 476px);
-      margin: 0 auto;
-      padding: max(18px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom));
+    /* ---------- 翻页舞台 ---------- */
+    .stage {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      transition: transform .78s var(--ease);
+      will-change: transform;
     }
 
-    .side-column { display: contents; }
+    .pane {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
 
-    /* ---------- 顶栏 ---------- */
-    .topbar {
+    .shell {
+      width: min(100%, 1420px);
+      height: 100%;
+      margin: 0 auto;
+      padding: clamp(12px, 2.2vh, 26px) clamp(14px, 2.4vw, 40px) clamp(10px, 2vh, 22px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* ---------- 第一屏：顶部 ---------- */
+    .live-head {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: 13px;
-      margin-bottom: 15px;
-      padding: 0 4px;
+      gap: 14px;
+      padding: 0 4px clamp(10px, 1.6vh, 18px);
     }
 
-    .avatar-ring {
+    .brand-mark {
       position: relative;
       flex: 0 0 auto;
-      width: 56px;
-      height: 56px;
-      padding: 3px;
-      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
       background: conic-gradient(from 128deg, var(--gold), var(--rose), var(--blue), var(--gold));
+      padding: 2px;
       box-shadow: 0 12px 26px rgba(0, 0, 0, .34);
     }
 
-    .avatar {
-      display: block;
+    .brand-mark span {
+      display: grid;
+      place-items: center;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid #241427;
-      background: #fff;
+      border-radius: 12px;
+      background: #20122a;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: 19px;
+      color: var(--gold);
     }
 
-    .status-dot {
-      position: absolute;
-      right: -1px;
-      bottom: -1px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      border: 3px solid #231224;
-      background: #8d8292;
-      transition: background .3s ease;
-    }
+    .brand-text { flex: 1; min-width: 0; }
 
-    .status-dot.live { background: #ff4f7b; animation: dotPulse 1.9s ease-out infinite; }
-    .status-dot.off { background: var(--gold); }
-
-    @keyframes dotPulse {
-      0% { box-shadow: 0 0 0 0 rgba(255, 79, 123, .5); }
-      70% { box-shadow: 0 0 0 11px rgba(255, 79, 123, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 79, 123, 0); }
-    }
-
-    .identity { flex: 1; min-width: 0; }
-
-    .identity h1 {
+    .brand-text h1 {
       margin: 0;
       font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
-      font-size: 23px;
+      font-size: clamp(19px, 2vw, 27px);
       font-weight: 400;
       letter-spacing: .02em;
-      line-height: 1.22;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .identity p {
-      margin: 4px 0 0;
+    .brand-text h1 em {
+      font-style: normal;
+      color: var(--rose);
+    }
+
+    .brand-sub {
+      margin: 5px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 9px;
       color: var(--muted);
       font-size: 11.5px;
-      letter-spacing: .05em;
+      letter-spacing: .03em;
     }
 
-    .top-meta {
+    .brand-sub .sep { color: rgba(255, 228, 236, .26); }
+
+    .brand-sub b { color: var(--gold); font-weight: 700; }
+
+    .head-meta {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
+      gap: 8px;
+    }
+
+    .stamp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 11px;
       background: rgba(23, 13, 28, .5);
       color: var(--faint);
       font-size: 11px;
-      letter-spacing: .02em;
       white-space: nowrap;
     }
 
-    .top-meta .pulse {
+    .stamp .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
@@ -184,539 +208,879 @@
       box-shadow: 0 0 8px rgba(255, 111, 145, .8);
     }
 
-    /* ---------- 主卡（直播状态） ---------- */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-xl);
-      background: #34203a;
-      box-shadow: var(--shadow-lg);
-      isolation: isolate;
-      min-height: 420px;
+    .stamp.warn { color: #ffcfa0; border-color: rgba(255, 190, 120, .3); }
+    .stamp.warn .dot { background: #ffb15e; box-shadow: 0 0 8px rgba(255, 177, 94, .7); }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: rgba(30, 17, 38, .7);
+      color: var(--text);
+      cursor: pointer;
+      transition: background .2s, transform .2s, border-color .2s;
     }
 
-    .hero-photo {
-      position: absolute;
-      inset: 0;
+    .icon-btn:hover { background: rgba(255, 111, 145, .18); border-color: rgba(255, 111, 145, .45); }
+    .icon-btn:active { transform: scale(.94); }
+
+    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn.spin svg { animation: spin .9s linear; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- 板面：小区域 + 大区域 ---------- */
+    .board {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(232px, 300px) minmax(0, 1fr);
+      gap: clamp(12px, 1.4vw, 20px);
+    }
+
+    /* 左侧小区域：在播名单 */
+    .roster {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(168deg, rgba(48, 28, 52, .8), rgba(21, 12, 27, .92));
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .roster-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .roster-head h2 {
+      margin: 0;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: .04em;
+      color: var(--text);
+    }
+
+    .roster-head .count {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 111, 145, .16);
+      color: #ffc2d1;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .roster-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 228, 236, .22) transparent;
+      overscroll-behavior: contain;
+    }
+
+    .roster-list::-webkit-scrollbar { width: 6px; }
+    .roster-list::-webkit-scrollbar-thumb { background: rgba(255, 228, 236, .2); border-radius: 99px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px 8px 8px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, transform .18s;
+    }
+
+    .row:hover { background: rgba(255, 228, 236, .06); }
+
+    .row[aria-current="true"] {
+      background: linear-gradient(100deg, rgba(255, 111, 145, .2), rgba(255, 111, 145, .05));
+      border-color: rgba(255, 111, 145, .42);
+      box-shadow: inset 0 0 0 1px rgba(255, 217, 139, .12);
+    }
+
+    .row-face {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      background: rgba(255, 228, 236, .18);
+    }
+
+    .row[aria-current="true"] .row-face { background: linear-gradient(140deg, var(--gold), var(--rose)); }
+
+    .row-face img {
       width: 100%;
       height: 100%;
+      border-radius: 50%;
       object-fit: cover;
-      object-position: 58% 14%;
-      transform: scale(1.02);
-      transition: filter .6s ease;
+      display: block;
+      background: #2b1a33;
     }
 
-    /* 状态驱动的主视觉氛围：直播时更透亮，未开播/未知时压暗，读屏之外也一眼看得出 */
-    .app[data-live="live"] .hero-light { opacity: 1; }
-    .app[data-live="off"] .hero-light { opacity: .42; }
-    .app[data-live="off"] .hero-photo { filter: saturate(.82) brightness(.8); }
-    .app[data-live="unknown"] .hero-photo { filter: saturate(.9) brightness(.88); }
+    .row-face::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff4f7b;
+      border: 2px solid #1c1022;
+      box-shadow: 0 0 8px rgba(255, 79, 123, .75);
+    }
 
-    .hero-shade {
+    .row-text { min-width: 0; }
+
+    .row-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-hot {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .roster-empty {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px 26px;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.75;
+      text-align: center;
+    }
+
+    .roster-empty p { margin: 0; max-width: 240px; }
+
+    /* 右侧大区域：单个主播 */
+    .focus {
+      position: relative;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(300px, .84fr);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: #2c1a33;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .focus-media {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background: #1c1022;
+    }
+
+    .focus-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 1.2s var(--ease), opacity .5s ease;
+      opacity: .96;
+    }
+
+    .focus[data-playing="true"] .focus-cover { opacity: 0; }
+
+    .media-shade {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(120% 80% at 96% 6%, rgba(255, 111, 145, .15), transparent 58%),
-        linear-gradient(180deg, rgba(13, 7, 17, .9) 0%, rgba(13, 7, 17, .55) 24%, rgba(13, 7, 17, .1) 50%, rgba(11, 6, 15, .9) 100%),
-        linear-gradient(96deg, rgba(18, 9, 24, .8) 0%, rgba(18, 9, 24, .3) 48%, rgba(18, 9, 24, .04) 100%);
-    }
-
-    .hero-light {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(60% 40% at 50% 120%, rgba(255, 111, 145, .22), transparent 70%);
-      mix-blend-mode: screen;
-      opacity: .9;
+        linear-gradient(0deg, rgba(16, 9, 21, .82) 0%, rgba(16, 9, 21, .12) 34%, transparent 58%),
+        linear-gradient(96deg, rgba(16, 9, 21, .5) 0%, transparent 46%);
       pointer-events: none;
     }
 
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      min-height: 420px;
-      padding: 20px 20px 18px;
-    }
-
-    .hero-top {
+    .media-tag {
+      position: absolute;
+      left: 16px;
+      top: 16px;
       display: flex;
       align-items: center;
-      gap: 8px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 32px;
-      padding: 7px 13px;
-      border: 1px solid var(--line-strong);
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(16, 8, 20, .58);
-      color: #ead7df;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: .02em;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: background .35s ease, border-color .35s ease, color .35s ease;
-    }
-
-    .status-pill.live {
-      color: #fff;
-      border-color: rgba(255, 255, 255, .26);
-      background: linear-gradient(135deg, rgba(255, 79, 123, .97), rgba(201, 61, 98, .93));
-      box-shadow: 0 10px 26px rgba(201, 61, 98, .34);
-    }
-
-    .status-pill.off {
-      color: #ffe9bd;
-      border-color: rgba(247, 217, 139, .3);
-      background: rgba(56, 39, 27, .62);
-    }
-
-    .status-pill.unknown { color: #e2d2e6; }
-
-    .live-bars {
-      display: none;
-      align-items: flex-end;
-      gap: 2px;
-      height: 13px;
-    }
-
-    .status-pill.live .live-bars { display: inline-flex; }
-
-    .live-bars span {
-      width: 3px;
-      height: 100%;
-      border-radius: 99px;
-      background: currentColor;
-      animation: eq 1s ease-in-out infinite;
-    }
-
-    .live-bars span:nth-child(2) { animation-delay: .18s; }
-    .live-bars span:nth-child(3) { animation-delay: .36s; }
-
-    @keyframes eq {
-      0%, 100% { transform: scaleY(.32); }
-      50% { transform: scaleY(1); }
-    }
-
-    .ghost-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: rgba(16, 8, 20, .5);
-      color: var(--muted);
-      cursor: pointer;
+      background: rgba(16, 9, 21, .68);
+      border: 1px solid rgba(255, 228, 236, .2);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s ease;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .03em;
     }
 
-    .ghost-btn:hover { color: #fff; border-color: var(--line-strong); background: rgba(48, 26, 50, .6); }
-    .ghost-btn:active { transform: scale(.94); }
-    .ghost-btn.small { width: 28px; height: 28px; border-radius: 10px; }
-    .ghost-btn svg { width: 15px; height: 15px; }
+    .live-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .live-bars span { width: 3px; border-radius: 2px; background: var(--rose); animation: bars 1.15s ease-in-out infinite; }
+    .live-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .live-bars span:nth-child(2) { height: 10px; animation-delay: .18s; }
+    .live-bars span:nth-child(3) { height: 7px; animation-delay: .34s; }
 
-    .hero-title {
-      max-width: 92%;
-      margin: 15px 0 0;
-      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
-      font-size: clamp(25px, 6.7vw, 33px);
+    @keyframes bars { 0%, 100% { transform: scaleY(.5); opacity: .6; } 50% { transform: scaleY(1); opacity: 1; } }
+
+    .media-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch-group { display: flex; align-items: center; gap: 8px; }
+
+    .switch-btn {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid rgba(255, 228, 236, .24);
+      border-radius: 50%;
+      background: rgba(20, 11, 26, .72);
+      color: var(--text);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background .2s, transform .2s;
+    }
+
+    .switch-btn:hover { background: rgba(255, 111, 145, .3); }
+    .switch-btn:active { transform: scale(.92); }
+    .switch-btn svg { width: 16px; height: 16px; }
+
+    .switch-label { font-size: 11px; color: var(--faint); letter-spacing: .04em; }
+
+    .focus-info {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: clamp(16px, 2.4vw, 28px);
+      background: linear-gradient(178deg, rgba(43, 25, 50, .96) 0%, rgba(23, 13, 29, .99) 72%);
+      overflow: hidden;
+    }
+
+    .info-id { display: flex; align-items: center; gap: 13px; }
+
+    .info-face {
+      flex: 0 0 auto;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 128deg, var(--gold), var(--rose), var(--blue), var(--gold));
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .34);
+    }
+
+    .info-face img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #2b1a33;
+    }
+
+    .info-name { min-width: 0; }
+
+    .info-name h2 {
+      margin: 0;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: clamp(19px, 1.7vw, 24px);
       font-weight: 400;
-      line-height: 1.3;
-      letter-spacing: .015em;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+      letter-spacing: .02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .hero-meta {
+    .info-name p {
+      margin: 4px 0 0;
+      color: var(--faint);
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+
+    .info-title {
+      margin: 16px 0 0;
+      font-size: clamp(15px, 1.35vw, 19px);
+      font-weight: 500;
+      line-height: 1.56;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .info-meta {
+      margin-top: 16px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px 16px;
-      margin-top: 14px;
-      padding: 11px 12px 12px;
-      border: 1px solid rgba(255, 228, 236, .11);
-      border-radius: 15px;
-      background: rgba(11, 6, 15, .44);
-      backdrop-filter: blur(9px);
-      -webkit-backdrop-filter: blur(9px);
+      gap: 1px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: rgba(255, 228, 236, .1);
     }
 
-    .meta-item {
-      display: grid;
-      gap: 3px;
-      min-width: 0;
+    .info-meta div {
+      padding: 10px 12px 11px;
+      background: rgba(24, 14, 30, .82);
     }
 
-    .meta-item label {
-      color: #b99caa;
-      font-size: 10.5px;
-      letter-spacing: .14em;
+    .info-meta label {
+      display: block;
+      color: var(--faint);
+      font-size: 10px;
+      letter-spacing: .08em;
       text-transform: uppercase;
     }
 
-    .meta-item span {
+    .info-meta span {
+      display: block;
+      margin-top: 3px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-meta span.hot { color: var(--gold); }
+
+    .info-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 46px;
+      gap: 9px;
+    }
+
+    .info-quick {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-top: 14px;
+    }
+
+    .info-quick[hidden] { display: none; }
+
+    .quick-label {
+      display: block;
+      margin: 0 0 9px;
+      font-size: 10px;
+      letter-spacing: .12em;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .quick-chips {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      padding: 4px 11px 4px 4px;
+      border: 1px solid rgba(255, 228, 236, .14);
+      border-radius: 999px;
+      background: rgba(255, 228, 236, .05);
       color: var(--muted);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.45;
+      font-size: 11.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: color .2s, border-color .2s, background .2s, transform .2s;
+    }
+
+    .chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 auto;
+      background: #2a1830;
+    }
+
+    .chip span {
+      overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .meta-item.wide { grid-column: 1 / -1; }
-
-    .hero-actions {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 48px;
-      gap: 9px;
-      margin-top: auto;
-      padding-top: 18px;
+    .chip:hover, .chip:focus-visible {
+      color: var(--text);
+      border-color: rgba(255, 111, 145, .55);
+      background: rgba(255, 111, 145, .13);
+      transform: translateY(-1px);
+      outline: none;
     }
-
-    .hero-actions .btn-primary { grid-column: 1 / -1; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      min-height: 48px;
-      padding: 0 16px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 13px;
+      background: rgba(35, 20, 44, .8);
       color: var(--text);
-      background: rgba(23, 13, 28, .56);
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .02em;
       text-decoration: none;
-      white-space: nowrap;
       cursor: pointer;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform .18s ease, background .2s ease, border-color .2s ease;
+      white-space: nowrap;
+      transition: background .2s, border-color .2s, transform .2s;
     }
 
-    .btn:hover { border-color: var(--line-strong); background: rgba(48, 25, 50, .68); }
-    .btn:active { transform: scale(.975); }
-    .btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .btn:hover { background: rgba(255, 228, 236, .12); }
+    .btn:active { transform: scale(.97); }
+    .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
 
-    .btn-primary {
-      border-color: rgba(255, 200, 214, .4);
-      background: linear-gradient(135deg, #ff7a98 0%, #e04c72 52%, #d94368 100%);
-      box-shadow: 0 14px 30px rgba(217, 67, 104, .36), inset 0 1px 0 rgba(255, 255, 255, .22);
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(120deg, var(--rose) 0%, #ff8fab 52%, var(--gold) 130%);
+      color: #33121f;
+      font-weight: 700;
+      box-shadow: 0 12px 26px rgba(255, 111, 145, .3);
     }
 
-    .btn-primary:hover { background: linear-gradient(135deg, #ff8aa4 0%, #e55378 52%, #d94368 100%); }
+    .btn.primary:hover { filter: brightness(1.06); }
 
-    .btn-icon {
-      width: 52px;
-      padding: 0;
-      border-radius: 16px;
-    }
+    .btn.icon { padding: 0; }
 
-    .btn-icon svg { width: 19px; height: 19px; }
+    .btn[disabled] { opacity: .42; cursor: not-allowed; }
 
-    .refresh-icon { transition: transform .55s ease; }
-    .is-loading .refresh-icon { animation: spin .85s linear infinite; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ---------- 数据 ---------- */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      margin: 13px 0 0;
-    }
-
-    .stat {
-      position: relative;
-      overflow: hidden;
-      padding: 14px 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 19px;
-      background: var(--glass);
-      text-align: center;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .stat::after {
-      content: "";
+    /* 内嵌播放器 */
+    .player-slot {
       position: absolute;
       inset: 0;
-      background: radial-gradient(120% 80% at 50% -30%, rgba(255, 111, 145, .16), transparent 62%);
-      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      background: #0d0712;
     }
 
-    .stat-num {
-      position: relative;
-      z-index: 1;
-      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
-      color: var(--gold);
-      font-size: 22px;
-      line-height: 1.15;
-      letter-spacing: .01em;
-      text-shadow: 0 2px 16px rgba(247, 217, 139, .22);
-      transition: color .3s ease;
+    .player-slot[hidden] { display: none; }
+
+    .player-slot iframe {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+      background: #000;
     }
 
-    .stat-label {
-      position: relative;
-      z-index: 1;
-      margin-top: 5px;
-      color: var(--faint);
-      font-size: 10.5px;
-      letter-spacing: .1em;
-    }
-
-    /* ---------- 面板通用 ---------- */
-    .panel {
-      position: relative;
-      margin-top: 13px;
-      padding: 15px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: var(--glass);
-      box-shadow: var(--shadow-sm);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .panel-head {
+    .player-bar {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      padding: 9px 12px;
+      background: rgba(16, 9, 21, .94);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--faint);
     }
 
-    .panel-title {
+    .player-bar button {
+      padding: 6px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    /* 下滑提示 */
+    .scroll-hint {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding-top: clamp(8px, 1.4vh, 14px);
+      color: var(--faint);
+      font-size: 11px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scroll-hint .chev {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      animation: bob 2.1s ease-in-out infinite;
+    }
+
+    .scroll-hint .chev svg { width: 12px; height: 12px; }
+    .scroll-hint b { color: var(--text); font-weight: 600; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(3px); }
+    }
+
+    /* ---------- 页码 ---------- */
+    .dots {
+      position: fixed;
+      right: clamp(10px, 1.5vw, 22px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dots button {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 228, 236, .28);
+      cursor: pointer;
+      transition: background .25s, transform .25s;
+    }
+
+    .dots button[aria-current="true"] {
+      background: var(--rose);
+      transform: scale(1.5);
+      box-shadow: 0 0 10px rgba(255, 111, 145, .7);
+    }
+
+    /* ---------- 第二屏：小游戏 ---------- */
+    .pane-games .shell { justify-content: flex-start; gap: clamp(12px, 2vh, 22px); }
+
+    .games-head { flex: 0 0 auto; padding: 0 4px; }
+
+    .games-head h2 {
       margin: 0;
-      font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
-      font-size: 17px;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: clamp(21px, 2.4vw, 32px);
       font-weight: 400;
+      letter-spacing: .03em;
+    }
+
+    .games-head p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      max-width: 620px;
+    }
+
+    .games-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(268px, .72fr);
+      gap: clamp(12px, 1.6vw, 20px);
+    }
+
+    .games-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(12px, 1.6vw, 18px);
+    }
+
+    .about-card {
+      min-height: 0;
+      padding: clamp(14px, 1.6vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(168deg, rgba(46, 27, 52, .78), rgba(20, 11, 26, .95));
+      box-shadow: var(--shadow-sm);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .about-card h3 {
+      margin: 0 0 10px;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: .04em;
+      color: var(--gold);
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin: 4px 0 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 228, 236, .1);
+    }
+
+    .about-stats div {
+      padding: 9px 8px 10px;
+      background: rgba(20, 11, 26, .78);
+      text-align: center;
+    }
+
+    .about-stats b {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
       letter-spacing: .01em;
     }
 
-    .panel-note {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .about-stats span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
       color: var(--faint);
+      letter-spacing: .04em;
+    }
+
+    .about-card ul {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.85;
+    }
+
+    .about-card li { margin-bottom: 8px; }
+
+    .about-card li::marker { color: var(--rose); }
+
+    .about-card code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 228, 236, .1);
+      color: #ffd9e0;
+      font-size: 11px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: clamp(180px, 26vh, 300px);
+      padding: clamp(14px, 1.4vw, 20px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(160deg, rgba(56, 32, 62, .82), rgba(22, 12, 28, .95));
+      color: var(--text);
+      text-decoration: none;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform .3s var(--ease), border-color .3s;
+    }
+
+    .game-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(20, 11, 26, .12) 0%, transparent 26%, rgba(20, 11, 26, .5) 72%, rgba(20, 11, 26, .82) 100%),
+        radial-gradient(340px 220px at 88% 4%, rgba(255, 111, 145, .16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .game-card > * { position: relative; z-index: 1; }
+
+    .card-art {
+      display: block;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 92px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 228, 236, .1);
+      background: rgba(12, 6, 16, .6);
+      opacity: .96;
+      transition: transform .6s var(--ease), opacity .3s;
+    }
+
+    .game-card:hover .card-art { transform: scale(1.02); opacity: 1; }
+
+    .game-card h3 { margin-top: 12px; }
+
+    .game-card:hover { transform: translateY(-4px); border-color: rgba(255, 111, 145, .45); }
+
+    .game-card .g-tag {
+      order: -1;
+      align-self: flex-start;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 111, 145, .2);
+      border: 1px solid rgba(255, 111, 145, .36);
+      color: #ffc2d1;
       font-size: 10.5px;
       letter-spacing: .06em;
     }
 
-    .panel-note .dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #6f6072;
+    .game-card h3 {
+      margin: 0;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: clamp(18px, 1.8vw, 24px);
+      font-weight: 400;
+      letter-spacing: .03em;
     }
 
-    .panel-note.live .dot { background: var(--rose); box-shadow: 0 0 7px rgba(255, 111, 145, .8); }
-
-    /* ---------- 播放器 ---------- */
-    .player-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      background: #0b060e;
-    }
-
-    .player-wrap iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      transition: filter .4s ease, opacity .4s ease;
-    }
-
-    .player-wrap.off iframe { filter: brightness(.42) saturate(.5); opacity: .8; }
-
-    .player-overlay {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-content: center;
-      gap: 8px;
-      padding: 18px;
-      background: radial-gradient(120% 100% at 50% 30%, rgba(20, 11, 25, .72), rgba(10, 6, 14, .92));
+    .game-card p {
+      margin: 8px 0 0;
       color: var(--muted);
-      text-align: center;
-      font-size: 12.5px;
-      line-height: 1.6;
-      transition: opacity .35s ease;
-    }
-
-    .player-overlay svg { width: 26px; height: 26px; margin: 0 auto 2px; opacity: .55; }
-    .player-overlay[hidden] { display: none; }
-
-    .hint {
-      margin: 10px 2px 0;
-      color: var(--faint);
-      font-size: 11.5px;
-      line-height: 1.65;
-    }
-
-    /* ---------- 封面 ---------- */
-    .cover-row {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .cover {
-      width: 112px;
-      height: 84px;
-      flex: 0 0 auto;
-      object-fit: cover;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #2a1728;
-      display: block;
-    }
-
-    .cover[hidden] { display: none; }
-
-    .cover-info { min-width: 0; flex: 1; }
-
-    .cover-title {
-      display: -webkit-box;
-      overflow: hidden;
-      color: #fff1f5;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.5;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .tag {
-      padding: 4px 9px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .06);
-      color: #f2d6e0;
-      font-size: 11px;
-      line-height: 1.25;
-    }
-
-    /* ---------- 小游戏入口（次级） ---------- */
-    .shelf {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin-top: 13px;
-      padding: 11px 14px;
-      border: 1px dashed rgba(255, 228, 236, .16);
-      border-radius: 16px;
-      background: rgba(20, 12, 26, .42);
-      color: var(--faint);
-      text-decoration: none;
-      transition: border-color .2s ease, background .2s ease, color .2s ease;
-    }
-
-    .shelf:hover { border-color: rgba(255, 228, 236, .3); background: rgba(34, 20, 40, .6); color: var(--muted); }
-
-    .shelf-icon {
-      display: grid;
-      place-content: center;
-      width: 30px;
-      height: 30px;
-      flex: 0 0 auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, .05);
-    }
-
-    .shelf-icon svg { width: 16px; height: 16px; opacity: .8; }
-
-    .shelf-text { flex: 1; min-width: 0; }
-
-    .shelf-text strong {
-      display: block;
-      color: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .shelf-text small {
-      display: block;
-      margin-top: 2px;
-      font-size: 10.5px;
-      opacity: .72;
-      letter-spacing: .02em;
-    }
-
-    .shelf-arrow {
-      flex: 0 0 auto;
       font-size: 12px;
-      opacity: .5;
+      line-height: 1.7;
     }
 
-    /* ---------- 提示与页脚 ---------- */
-    .error-box {
-      display: none;
-      margin-top: 13px;
-      padding: 13px 15px;
-      border: 1px solid rgba(255, 174, 190, .26);
-      border-radius: 16px;
-      background: rgba(91, 31, 48, .4);
-      color: #ffd9e2;
-      font-size: 12.5px;
-      line-height: 1.65;
+    .game-card .go {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: .04em;
     }
 
-    .error-box.show { display: block; }
-
-    .footnote {
-      margin: 14px 3px 0;
-      color: #b49aa8;
-      font-size: 11.5px;
-      line-height: 1.75;
-    }
-
-    .footer {
-      margin-top: 16px;
-      text-align: center;
+    .games-foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
       color: #8d7482;
       font-size: 10.5px;
-      letter-spacing: .07em;
+      letter-spacing: .04em;
+      padding: 6px 4px 0;
+      border-top: 1px solid rgba(255, 228, 236, .08);
     }
+
+    .up-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: rgba(30, 17, 38, .7);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .up-btn:hover { background: rgba(255, 111, 145, .18); }
+
+    /* ---------- 提示条 / 报错 ---------- */
+    .error-box {
+      position: fixed;
+      left: 50%;
+      top: 12px;
+      transform: translate(-50%, -18px);
+      z-index: 40;
+      width: min(92vw, 720px);
+      padding: 11px 16px;
+      border: 1px solid rgba(255, 190, 120, .34);
+      border-radius: 14px;
+      background: rgba(38, 22, 18, .92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffd9b3;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s, transform .3s;
+    }
+
+    .error-box.show { opacity: 1; transform: translate(-50%, 0); }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      bottom: 26px;
       z-index: 50;
       max-width: 86vw;
       padding: 11px 16px;
       border: 1px solid var(--line-strong);
       border-radius: 14px;
-      background: rgba(20, 10, 26, .9);
+      background: rgba(20, 10, 26, .92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow-sm);
@@ -733,107 +1097,138 @@
 
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    :focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .roster, .focus { min-width: 0; }
+    .roster-empty[hidden], .roster-list[hidden] { display: none !important; }
+
+    /* 封面加载不到时，用头像虚化兜底，不留空白 */
+    .focus-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(30px) brightness(.32) saturate(1.25);
+      transform: scale(1.14);
+      opacity: .92;
+      display: block;
     }
 
-    /* ---------- 平板 / 桌面 ---------- */
-    /* 手机：数据条推到卡片底部，中间留出立绘 */
-    @media (max-width: 719px) {
-      .hero, .hero-inner { min-height: 478px; }
-      .hero-meta { margin-top: auto; }
-      .hero-actions { margin-top: 0; padding-top: 10px; }
-    }
+    .focus-cover.broken { opacity: 0; }
 
-    @media (min-width: 720px) {
-      .app { width: min(100%, 780px); padding: 30px 24px 34px; }
-      .hero, .hero-inner { min-height: 462px; }
-      .hero-title { max-width: 86%; }
-      .hero-meta {
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
-      }
-      .meta-item.wide { grid-column: auto; }
-      .hero-actions { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 54px; }
-      .hero-actions .btn-primary { grid-column: auto; }
-      .btn-icon { width: 54px; }
-    }
-
-    @media (min-width: 1060px) {
-      .app {
-        width: min(100%, 1260px);
-        padding: 34px 34px 42px;
-        display: grid;
-        grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
-        grid-template-areas:
-          "top top"
-          "hero side"
-          "stats side"
-          "error error"
-          "note note"
-          "footer footer";
-        column-gap: 22px;
-        row-gap: 15px;
-        align-items: start;
+    /* ---------- 窄屏 / 手机 ---------- */
+    @media (max-width: 900px) {
+      .board {
+        flex: 0 0 auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        gap: 10px;
       }
 
-      .topbar { grid-area: top; margin-bottom: 3px; }
-      .avatar-ring { width: 62px; height: 62px; }
-      .identity h1 { font-size: 27px; }
-      .identity p { font-size: 12.5px; }
+      .focus { order: 1; }
+      .roster { order: 2; }
 
-      .hero { grid-area: hero; min-height: 566px; }
-      .hero-photo { object-position: 62% 16%; }
-      .hero-shade {
-        background:
-          radial-gradient(120% 80% at 96% 6%, rgba(255, 111, 145, .17), transparent 58%),
-          linear-gradient(96deg, rgba(18, 10, 24, .96) 0%, rgba(18, 10, 24, .93) 34%, rgba(18, 10, 24, .58) 54%, rgba(18, 10, 24, .18) 74%, rgba(18, 10, 24, .04) 100%),
-          linear-gradient(0deg, rgba(14, 7, 18, .96) 4%, rgba(14, 7, 18, .42) 32%, rgba(14, 7, 18, .02) 64%);
-      }
-      .hero-inner { min-height: 566px; padding: 28px 30px 26px; }
-      .hero-title { max-width: 84%; margin-top: 19px; font-size: clamp(34px, 3vw, 44px); }
-      .hero-meta { gap: 13px 20px; margin-top: 18px; padding: 14px 15px 15px; }
-      .meta-item span { font-size: 13.5px; }
-      .hero-actions { padding-top: 24px; gap: 11px; }
-      .btn { min-height: 52px; font-size: 14px; }
-      .btn-icon { min-height: 52px; }
-
-      .stats { grid-area: stats; margin: 0; gap: 11px; }
-      .stat { padding: 18px 10px 15px; border-radius: 22px; }
-      .stat-num { font-size: 27px; }
-      .stat-label { font-size: 11px; }
-
-      .side-column {
-        grid-area: side;
+      .focus {
         display: flex;
         flex-direction: column;
-        gap: 0;
-        position: sticky;
-        top: 22px;
       }
 
-      .player-panel { margin: 0; padding: 16px; }
-      .panel-title { font-size: 18px; }
-      .cover-panel { margin-top: 13px; }
-      .cover { width: 148px; height: 111px; border-radius: 16px; }
-      .cover-title { font-size: 14px; }
-      .tag { font-size: 11.5px; }
+      .focus-media {
+        flex: 0 0 auto;
+        height: clamp(172px, 28vh, 240px);
+      }
 
-      .shelf { margin-top: 13px; }
+      .focus-info { flex: 0 0 auto; }
 
-      .error-box { grid-area: error; margin-top: 0; font-size: 13px; }
-      .footnote { grid-area: note; margin: 2px 3px 0; font-size: 12px; }
-      .footer { grid-area: footer; margin-top: 4px; }
+      .info-quick { flex: 0 0 auto; max-height: 96px; }
+
+      .focus-info { padding: 14px 16px 16px; }
+      .info-title { margin-top: 10px; font-size: 14.5px; -webkit-line-clamp: 2; }
+      .info-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .info-meta div { padding: 7px 9px 8px; }
+      .info-meta label { font-size: 9px; }
+      .info-meta span { font-size: 11.5px; }
+      .info-face { width: 46px; height: 46px; }
+      .info-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; margin-top: 9px; }
+      .btn { min-height: 40px; font-size: 12px; }
+
+      .media-tag { left: 12px; top: 12px; padding: 4px 10px; font-size: 10px; }
+      .media-nav { padding: 10px 12px; }
+      .switch-btn { width: 34px; height: 34px; }
+
+      .roster {
+        max-height: 100px;
+        border-radius: var(--radius-md);
+      }
+
+      .roster-head { padding: 8px 12px 7px; }
+      .roster-head h2 { font-size: 13px; }
+
+      .roster-list {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 6px 8px 7px;
+        scroll-snap-type: x proximity;
+      }
+
+      .row {
+        flex: 0 0 auto;
+        width: 132px;
+        grid-template-columns: 30px minmax(0, 1fr);
+        grid-template-areas: "face text";
+        gap: 7px;
+        padding: 6px 9px 6px 6px;
+        margin-bottom: 0;
+        border: 1px solid rgba(255, 228, 236, .1);
+        background: rgba(255, 228, 236, .04);
+        scroll-snap-align: start;
+        border-radius: 11px;
+      }
+
+      .row-face { width: 30px; height: 30px; grid-area: face; }
+      .row-text { grid-area: text; }
+      .row-name { font-size: 11.5px; }
+      .row-sub { display: none; }
+      .row-hot { display: none; }
+
+      .live-head { padding-bottom: 10px; gap: 10px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-mark span { font-size: 16px; border-radius: 10px; }
+      .brand-text h1 { font-size: 18px; }
+      .brand-sub { font-size: 10.5px; gap: 4px 7px; }
+      .stamp { display: none; }
+      .icon-btn { width: 34px; height: 34px; }
+
+      .scroll-hint { padding-top: 9px; font-size: 10.5px; }
+      .dots { display: none; }
+
+      .pane-games .shell { overflow-y: auto; padding-bottom: 16px; }
+      .pane-live .shell { overflow-y: auto; padding-bottom: 10px; }
+      .games-main {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .games-grid { display: flex; flex: 0 0 auto; flex-direction: column; gap: 10px; }
+      .about-card { flex: 0 0 auto; }
+      .game-card { flex: 0 0 auto; height: auto; min-height: 0; overflow: hidden; }
+      .card-art { flex: 0 0 auto; min-height: 0; height: 118px; }
+      .roster { min-height: 76px; }
+      .about-card { overflow: visible; }
     }
 
-    @media (min-width: 1480px) {
-      .app { width: min(100%, 1360px); }
-      .hero, .hero-inner { min-height: 610px; }
+    @media (max-width: 900px) and (max-height: 700px) {
+      .info-title { display: none; }
+      .roster { max-height: 96px; }
     }
 
-    @media (max-width: 359px) {
-      .hero-actions { grid-template-columns: minmax(0, 1fr) 46px; }
-      .stat-num { font-size: 19px; }
+    @media (min-width: 1500px) {
+      .focus { grid-template-columns: minmax(0, 1.24fr) minmax(360px, .76fr); }
+      .info-name h2 { font-size: 26px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -841,7 +1236,6 @@
         animation-duration: .001ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .001ms !important;
-        scroll-behavior: auto !important;
       }
     }
   </style>
@@ -851,652 +1245,663 @@
   <div class="bg-veil" aria-hidden="true"></div>
   <div class="bg-grain" aria-hidden="true"></div>
 
-  <main class="app" data-live="unknown">
-    <header class="topbar">
-      <div class="avatar-ring">
-        <img class="avatar" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqOfbfonmo3dptxYBfkcJO31n6f" alt="雪绘Yukie 头像">
-        <span id="statusDot" class="status-dot" aria-hidden="true"></span>
-      </div>
-      <div class="identity">
-        <h1>雪绘Yukie</h1>
-        <p>UID 56748733 · 房间 21756924</p>
-      </div>
-      <div class="top-meta">
-        <span class="pulse" aria-hidden="true"></span>
-        <span id="updatedAt">正在读取</span>
-      </div>
-    </header>
+  <div class="dots" id="dots" role="tablist" aria-label="页面切换">
+    <button type="button" data-page="0" aria-current="true" title="直播" aria-label="第一屏：直播"></button>
+    <button type="button" data-page="1" title="小游戏" aria-label="第二屏：小游戏"></button>
+  </div>
 
-    <section class="hero" aria-label="直播状态">
-      <img class="hero-photo" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QL95boPQDoW0gfxv2nMcNZ6gnnf" alt="雪绘Yukie 立绘">
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-light" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <div class="hero-top">
-          <div id="statusPill" class="status-pill unknown" aria-live="polite">
-            <span class="live-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span id="statusText">正在读取状态</span>
+  <div class="stage" id="stage">
+    <!-- ============ 第一屏 ============ -->
+    <section class="pane pane-live" id="p1" aria-label="正在直播的主播">
+      <div class="shell" data-scroll="y">
+        <header class="live-head">
+          <div class="brand-mark" aria-hidden="true"><span>播</span></div>
+          <div class="brand-text">
+            <h1>我关注的 <em>正在直播</em></h1>
+            <p class="brand-sub">
+              <span>UID <b id="accMid">38482867</b></span>
+              <span class="sep">·</span>
+              <span>关注 <b id="accFollowing">—</b> 人</span>
+              <span class="sep">·</span>
+              <span>在播 <b id="liveCount">—</b> 位</span>
+            </p>
           </div>
-          <button id="copyBtn" class="ghost-btn" type="button" title="复制直播间链接" aria-label="复制直播间链接">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>
-          </button>
+          <div class="head-meta">
+            <span class="stamp" id="stamp"><span class="dot" aria-hidden="true"></span><span id="updatedAt">正在读取</span></span>
+            <button class="icon-btn" id="refreshBtn" type="button" title="刷新（R）" aria-label="刷新数据">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="board">
+          <aside class="roster" aria-label="在播名单">
+            <div class="roster-head">
+              <h2>在播名单</h2>
+              <span class="count" id="rosterCount">0</span>
+            </div>
+            <div class="roster-list" id="rosterList" data-scroll="y"></div>
+            <div class="roster-empty" id="rosterEmpty">正在读取在播名单…</div>
+          </aside>
+
+          <main class="focus" id="focus" data-playing="false">
+            <div class="focus-media">
+              <img class="focus-backdrop" id="focusBackdrop" alt="" aria-hidden="true">
+              <img class="focus-cover" id="focusCover" alt="直播画面" src="https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg">
+              <div class="media-shade" aria-hidden="true"></div>
+              <div class="media-tag">
+                <span class="live-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="mediaTagText">等待数据</span>
+              </div>
+              <div class="media-nav">
+                <div class="switch-group">
+                  <button class="switch-btn" id="prevBtn" type="button" title="上一位（←）" aria-label="上一位主播">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"/></svg>
+                  </button>
+                  <button class="switch-btn" id="nextBtn" type="button" title="下一位（→）" aria-label="下一位主播">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg>
+                  </button>
+                  <span class="switch-label" id="switchLabel">— / —</span>
+                </div>
+                <button class="switch-btn" id="expandBtn" type="button" title="在页面里看" aria-label="在页面里播放">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l15-2.6v15.2L4 17V7z"/><path d="M19 9.2 22 12l-3 2.8"/></svg>
+                </button>
+              </div>
+              <div class="player-slot" id="playerSlot" hidden>
+                <iframe id="liveFrame" title="B 站直播间" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" scrolling="no"></iframe>
+                <div class="player-bar">
+                  <span>画面由 B 站提供 · 若被拦截请点「进入直播间」</span>
+                  <button type="button" id="closePlayer">收起</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="focus-info">
+              <div class="info-id">
+                <div class="info-face"><img id="infoFace" alt="主播头像" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqOfbfonmo3dptxYBfkcJO31n6f"></div>
+                <div class="info-name">
+                  <h2 id="infoName">正在读取…</h2>
+                  <p id="infoUid">—</p>
+                </div>
+              </div>
+
+              <h3 class="info-title" id="infoTitle">正在读取在播名单…</h3>
+
+              <div class="info-meta">
+                <div><label>分区</label><span id="fArea">—</span></div>
+                <div><label>开播</label><span id="fTime">—</span></div>
+                <div><label>已播</label><span id="fDur">—</span></div>
+                <div><label>人气</label><span class="hot" id="fOnline">—</span></div>
+              </div>
+
+              <div class="info-quick" id="quickWrap" hidden>
+                <span class="quick-label">其他在播 · 点一下切过去</span>
+                <div class="quick-chips" id="quickChips"></div>
+              </div>
+
+              <div class="info-actions">
+                <a class="btn primary" id="enterBtn" href="https://live.bilibili.com/21756924" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16-3v16L4 17V7z"/><path d="M10 9l5 3-5 3V9z"/></svg>
+                  进入直播间
+                </a>
+                <a class="btn" id="spaceBtn" href="https://space.bilibili.com/56748733" target="_blank" rel="noopener noreferrer">主页</a>
+                <button class="btn icon" id="copyBtn" type="button" title="复制直播间链接（C）" aria-label="复制直播间链接">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>
+                </button>
+              </div>
+            </div>
+          </main>
         </div>
 
-        <h2 id="liveTitle" class="hero-title">正在连接 B 站直播间…</h2>
-
-        <div class="hero-meta">
-          <div class="meta-item wide">
-            <label>分区</label>
-            <span id="liveArea">—</span>
-          </div>
-          <div class="meta-item">
-            <label>开播时间</label>
-            <span id="liveTime">—</span>
-          </div>
-          <div class="meta-item">
-            <label>已播时长</label>
-            <span id="liveDur">—</span>
-          </div>
-        </div>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://live.bilibili.com/21756924" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16-3v16L4 17V7z"/><path d="M10 9l5 3-5 3V9z"/></svg>
-            进入直播间
-          </a>
-          <button id="refreshBtn" class="btn" type="button">
-            <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-            刷新状态
-          </button>
-          <a class="btn btn-icon" href="https://space.bilibili.com/56748733" target="_blank" rel="noopener noreferrer" title="雪绘Yukie 的 B 站主页" aria-label="雪绘Yukie 的 B 站主页">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
-          </a>
+        <div class="scroll-hint" id="scrollHint" role="button" tabindex="0">
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg></span>
+          向下滚动 <b>看小游戏</b>
         </div>
       </div>
     </section>
 
-    <section class="stats" aria-label="直播数据">
-      <div class="stat">
-        <div id="statPopular" class="stat-num">--</div>
-        <div class="stat-label">人气值</div>
-      </div>
-      <div class="stat">
-        <div id="statRoomFollow" class="stat-num">--</div>
-        <div class="stat-label">房间关注</div>
-      </div>
-      <div class="stat">
-        <div id="statFans" class="stat-num">--</div>
-        <div class="stat-label">主页粉丝</div>
-      </div>
-    </section>
+    <!-- ============ 第二屏 ============ -->
+    <section class="pane pane-games" id="p2" aria-label="小游戏">
+      <div class="shell games-shell" data-scroll="y">
+        <header class="games-head">
+          <h2>雪王小游戏</h2>
+          <p>随手玩的小东西，都在独立页面里，不打扰上面那堵直播墙。点开就进游戏，随时能回来。</p>
+        </header>
 
-    <div class="side-column">
-      <section class="panel player-panel" aria-label="实时直播间">
-        <div class="panel-head">
-          <h3 class="panel-title">实时直播间</h3>
-          <button id="reloadBtn" class="ghost-btn small" type="button" title="重载播放器" aria-label="重载播放器">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          </button>
+        <div class="games-main">
+          <div class="games-grid">
+            <a class="game-card" href="games.html" title="雪王小游戏合集">
+              <img class="card-art" src="assets/preview-games.png" alt="" loading="lazy">
+              <span class="g-tag">3 个 · 合集</span>
+              <h3>接住雪王 · 躲弹幕 · 敲雪王</h3>
+              <p>三个小游戏收在同一个页面里：接掉落的雪王、左右闪躲弹幕、按节奏敲雪王。</p>
+              <span class="go">进去玩 ›</span>
+            </a>
+
+            <a class="game-card" href="lbal/index.html" title="幸运房东 · 网页复刻版">
+              <img class="card-art" src="assets/preview-lbal.png" alt="" loading="lazy">
+              <span class="g-tag">网页复刻</span>
+              <h3>幸运房东 · 老虎机</h3>
+              <p>带完整图鉴、物品效果结算与飘字的老虎机复刻版，滚轮一转就结算。</p>
+              <span class="go">进去玩 ›</span>
+            </a>
+          </div>
+
+          <aside class="about-card" aria-label="说明">
+            <h3>这一页是怎么来的</h3>
+            <div class="about-stats">
+              <div><b id="aboutLive">—</b><span>正在直播</span></div>
+              <div><b id="aboutUpdated">—</b><span>快照时间</span></div>
+              <div><b id="aboutFollow">—</b><span>关注总数</span></div>
+            </div>
+            <ul>
+              <li>在播名单来自我 B 站账号的关注列表，由 GitHub Actions 每 5 分钟用<b>公开接口</b>查一次开播状态，页面只读同域的快照文件。</li>
+              <li>抓取全程不保存任何登录凭证；关注名单本身在 <code>data/follows.json</code>，开播快照在 <code>data/live.json</code>。</li>
+              <li>抓不到数据时会直接写「未获取到最新数据」，不拿旧数据装作正常。</li>
+              <li>键盘：<code>←</code> <code>→</code> 切主播 · <code>↓</code> <code>↑</code> 切屏 · <code>R</code> 刷新 · <code>C</code> 复制直播间链接。</li>
+            </ul>
+          </aside>
         </div>
-        <div id="playerWrap" class="player-wrap">
-          <iframe
-            id="liveFrame"
-            src="https://www.bilibili.com/blackboard/live/live-mobile-playerV3.html?roomId=21756924&danmaku=0"
-            title="雪绘Yukie B 站直播间"
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            referrerpolicy="no-referrer-when-downgrade"
-            scrolling="no"
-            loading="lazy"></iframe>
-          <div id="playerOverlay" class="player-overlay" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l15-2.6v15.2L4 17V7z"/><path d="M19 9.2 22 12l-3 2.8"/></svg>
-            <div><span id="playerOverlayText">主播当前不在直播间</span></div>
+
+        <div class="games-foot">
+          <span>非官方粉丝页面 · 只显示开播状态与直播间入口</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="up-btn" id="topBtn" type="button">↑ 回到直播</button>
+            <a class="up-btn" href="https://space.bilibili.com/38482867" target="_blank" rel="noopener noreferrer">我的 B 站主页</a>
           </div>
         </div>
-        <p class="hint">播放器由 B 站提供；若手机浏览器拦截内嵌播放，可点上方「进入直播间」。</p>
-      </section>
-
-      <section class="panel cover-panel" aria-label="直播画面">
-        <div class="panel-head">
-          <h3 id="coverHeading" class="panel-title">直播画面</h3>
-          <span id="coverNote" class="panel-note"><span class="dot"></span><span id="coverNoteText">等待数据</span></span>
-        </div>
-        <div class="cover-row">
-          <img id="coverImg" class="cover" alt="直播封面" hidden>
-          <div class="cover-info">
-            <div id="coverTitle" class="cover-title">暂无标题</div>
-            <div id="tagList" class="tags"></div>
-          </div>
-        </div>
-      </section>
-
-      <a class="shelf" href="games.html" title="雪王小游戏合集">
-        <span class="shelf-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="10.5" rx="4.6"/><path d="M8 11v3.6M6.2 12.8h3.6"/><circle cx="16.2" cy="12.3" r="1.15" fill="currentColor" stroke="none"/><circle cx="18.1" cy="14.6" r="1.15" fill="currentColor" stroke="none"/></svg>
-        </span>
-        <span class="shelf-text">
-          <strong>小游戏合集</strong>
-          <small>4 个小游戏 · 点开看看</small>
-        </span>
-        <span class="shelf-arrow" aria-hidden="true">›</span>
-      </a>
-    </div>
-
-    <section id="errorBox" class="error-box" role="alert">
-      <div id="errorText"></div>
+      </div>
     </section>
+  </div>
 
-    <div class="footnote">
-      <div id="noteText">标题、分区、开播时间、人气与粉丝数来自仓库里的直播快照，由 GitHub Actions 每 5 分钟抓取一次，所以最多会比直播间晚几分钟；播放器是 B 站官方的实时画面。快捷键：R 刷新状态 · C 复制直播间链接。</div>
-    </div>
-
-    <div class="footer">Yukie Live Status · 非官方粉丝状态页</div>
-  </main>
+  <div class="error-box" id="errorBox" role="alert"><span id="errorText"></span></div>
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     (() => {
       'use strict';
 
-      const ROOM_ID = '21756924';
-      const MID = '56748733';
-      const ROOM_API = 'https://api.live.bilibili.com/room/v1/Room/get_info?room_id=' + ROOM_ID;
-      const CARD_API = 'https://api.bilibili.com/x/web-interface/card?mid=' + MID;
-      const ROOM_URL = 'https://live.bilibili.com/' + ROOM_ID;
-      const CACHE_KEY = 'yukie:live:cache:v2';
-      /* 数据主源：仓库里由 GitHub Actions 每 5 分钟刷新的快照（同域、国内可达） */
-      const SNAPSHOT_URL = 'live.json';
-      const SNAPSHOT_MAX_AGE = 15 * 60 * 1000;
-
-      const FALLBACK_ROOM = {
-        live_status: 1,
-        title: '一起看西游记后传！冲冲2000舰！',
-        live_time: '2026-12-25 20:33:41',
-        parent_area_name: '单机游戏',
-        area_name: '其他单机',
-        tags: '雪绘Yukie,看番,游戏',
-        online: 199332,
-        attention: 488797,
-        user_cover: 'https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg'
-      };
-      const FALLBACK_CARD = { data: { follower: 488797 } };
+      const DATA_URL = 'data/live.json';
+      const LEGACY_URL = 'live.json';
+      const MAX_AGE = 15 * 60 * 1000;   // 超过 15 分钟视为过期
+      const MY_MID = 38482867;
 
       const $ = (id) => document.getElementById(id);
 
-      const refs = {
-        app: document.querySelector('.app'),
-        dot: $('statusDot'),
-        pill: $('statusPill'),
-        statusText: $('statusText'),
-        title: $('liveTitle'),
-        area: $('liveArea'),
-        time: $('liveTime'),
-        dur: $('liveDur'),
-        popular: $('statPopular'),
-        roomFollow: $('statRoomFollow'),
-        fans: $('statFans'),
-        coverHeading: $('coverHeading'),
-        coverNote: $('coverNote'),
-        coverNoteText: $('coverNoteText'),
-        cover: $('coverImg'),
-        coverTitle: $('coverTitle'),
-        tags: $('tagList'),
-        updated: $('updatedAt'),
-        refresh: $('refreshBtn'),
-        reload: $('reloadBtn'),
-        copy: $('copyBtn'),
-        frame: $('liveFrame'),
-        playerWrap: $('playerWrap'),
-        overlay: $('playerOverlay'),
-        overlayText: $('playerOverlayText'),
-        error: $('errorBox'),
-        errorText: $('errorText'),
-        noteText: $('noteText')
+      const el = {
+        stage: $('stage'), p1: $('p1'), p2: $('p2'),
+        dots: $('dots'),
+        accMid: $('accMid'), accFollowing: $('accFollowing'), liveCount: $('liveCount'),
+        stamp: $('stamp'), updatedAt: $('updatedAt'), refreshBtn: $('refreshBtn'),
+        rosterList: $('rosterList'), rosterCount: $('rosterCount'), rosterEmpty: $('rosterEmpty'),
+        focus: $('focus'), focusCover: $('focusCover'), focusBackdrop: $('focusBackdrop'), mediaTagText: $('mediaTagText'),
+        prevBtn: $('prevBtn'), nextBtn: $('nextBtn'), switchLabel: $('switchLabel'), expandBtn: $('expandBtn'),
+        playerSlot: $('playerSlot'), liveFrame: $('liveFrame'), closePlayer: $('closePlayer'),
+        infoFace: $('infoFace'), infoName: $('infoName'), infoUid: $('infoUid'), infoTitle: $('infoTitle'),
+        fArea: $('fArea'), fTime: $('fTime'), fDur: $('fDur'), fOnline: $('fOnline'),
+        enterBtn: $('enterBtn'), spaceBtn: $('spaceBtn'), copyBtn: $('copyBtn'),
+        errorBox: $('errorBox'), errorText: $('errorText'), toast: $('toast'),
+        scrollHint: $('scrollHint'), topBtn: $('topBtn'),
+        aboutLive: $('aboutLive'), aboutUpdated: $('aboutUpdated'), aboutFollow: $('aboutFollow'),
+        quickWrap: $('quickWrap'), quickChips: $('quickChips')
       };
 
-      let state = 'unknown';       // live | off | unknown
-      let liveSince = null;        // Date
-      let dataStamp = 0;           // 数据时间戳
-      let isStale = false;
-      let declined = false;        // 是否因接口失败而使用缓存
-      let cachedOnly = false;      // 连缓存都没有，仅占位数据
-      let failStreak = 0;          // 连续失败次数，用于退避
-      let refreshTimer = null;
-      let clockTimer = null;
+      const state = {
+        items: [],
+        index: 0,
+        account: { mid: MY_MID, following: null },
+        updatedAt: 0,
+        stale: false,
+        source: '',
+        loading: false,
+        playing: false
+      };
 
-      /* ---------- 工具 ---------- */
-      const pad = (n) => String(n).padStart(2, '0');
-
-      function formatCount(value) {
-        const n = Number(value);
-        if (!Number.isFinite(n) || n < 0) return '--';
-        if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '亿';
-        if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
-        return String(Math.round(n));
+      /* ---------------- 工具 ---------------- */
+      function toast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.toast.classList.remove('show'), 2200);
       }
 
-      function parseTime(value) {
-        if (!value) return null;
-        const d = new Date(String(value).replace(/-/g, '/'));
-        return Number.isNaN(d.getTime()) ? null : d;
+      function showError(msg) {
+        if (!msg) { el.errorBox.classList.remove('show'); return; }
+        el.errorText.textContent = msg;
+        el.errorBox.classList.add('show');
       }
 
-      function shortTime(d) {
-        if (!d) return '—';
-        const today = new Date();
-        const sameDay = d.getFullYear() === today.getFullYear()
-          && d.getMonth() === today.getMonth()
-          && d.getDate() === today.getDate();
-        return sameDay
-          ? pad(d.getHours()) + ':' + pad(d.getMinutes())
-          : (d.getMonth() + 1) + '-' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      function fmtNum(n) {
+        if (n === null || n === undefined || Number.isNaN(n)) return '—';
+        if (n >= 10000) return (n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + ' 万';
+        return String(n);
       }
 
-      function fullTime(d) {
-        if (!d) return '—';
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
-          + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      function clockOf(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
       }
 
-      function durationText(ms) {
+      function durationOf(startTs) {
+        if (!startTs) return '—';
+        const ms = Date.now() - startTs;
         if (!Number.isFinite(ms) || ms < 0) return '—';
-        const totalMin = Math.floor(ms / 60000);
-        if (totalMin < 1) return '刚刚开播';
-        const h = Math.floor(totalMin / 60);
-        const m = totalMin % 60;
-        if (h < 1) return m + ' 分';
-        return h + ' 小时' + (m ? ' ' + m + ' 分' : '');
+        const m = Math.floor(ms / 60000);
+        if (m < 60) return m + ' 分钟';
+        const h = Math.floor(m / 60);
+        const rm = m % 60;
+        return rm ? h + ' 小时 ' + rm + ' 分' : h + ' 小时';
       }
 
-      function relativeText(ms) {
-        if (!Number.isFinite(ms) || ms < 0) return '等待数据';
-        const s = Math.floor(ms / 1000);
-        if (s < 45) return '刚刚更新';
-        if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' 分钟前';
-        if (s < 86400) return Math.round(s / 3600) + ' 小时前';
-        return Math.round(s / 86400) + ' 天前';
-      }
-
-      /* ---------- 轻提示 ---------- */
-      function toast(text) {
-        let el = document.getElementById('toast');
-        if (!el) {
-          el = document.createElement('div');
-          el.id = 'toast';
-          el.className = 'toast';
-          el.setAttribute('role', 'status');
-          document.body.appendChild(el);
+      function parseTime(v) {
+        if (v === null || v === undefined || v === '') return 0;
+        if (typeof v === 'number') {
+          if (v < 1e11) return v * 1000;                 // 秒
+          return v;
         }
-        el.textContent = text;
-        el.classList.add('show');
-        clearTimeout(toast.timer);
-        toast.timer = setTimeout(() => el.classList.remove('show'), 3200);
+        const s = String(v).trim().replace(/\//g, '-');
+        let t = Date.parse(s);
+        if (Number.isNaN(t)) t = Date.parse(s.replace(' ', 'T') + '+08:00');
+        return Number.isNaN(t) ? 0 : t;
       }
 
-      function setState(kind) {
-        const prev = state;
-        state = kind;
-        const cls = kind === 'live' ? 'live' : kind === 'off' ? 'off' : 'unknown';
-        refs.pill.className = 'status-pill ' + cls;
-        refs.dot.className = 'status-dot ' + cls;
-        refs.app.dataset.live = kind;
-
-        if (kind === 'live') {
-          refs.statusText.textContent = isStale ? '缓存直播中' : '直播中';
-          refs.playerWrap.classList.remove('off');
-          refs.overlay.hidden = true;
-          refs.coverNote.classList.add('live');
-          refs.coverNoteText.textContent = isStale ? '缓存画面' : '实时画面';
-        } else if (kind === 'off') {
-          refs.statusText.textContent = '当前未开播';
-          refs.playerWrap.classList.add('off');
-          refs.overlay.hidden = false;
-          refs.overlayText.textContent = '主播当前不在直播间，开播后这里会自动亮起';
-          refs.coverNote.classList.remove('live');
-          refs.coverNoteText.textContent = '上次直播';
-        } else {
-          refs.statusText.textContent = declined ? '状态未知' : '正在读取状态';
-          refs.playerWrap.classList.remove('off');
-          refs.overlay.hidden = true;
-          refs.coverNote.classList.remove('live');
-          refs.coverNoteText.textContent = '状态未知';
+      async function fetchJson(url, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms || 7000);
+        try {
+          const res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), {
+            cache: 'no-store', signal: ctrl.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
         }
-
-        /* 只在明确的「开播 / 关播」之间切换时轻提示，首屏与状态未知不打扰 */
-        if (prev === 'live' && kind === 'off') toast('主播刚刚下播了，页面会继续保持刷新');
-        if (prev === 'off' && kind === 'live') toast('雪王开播啦，正在切换到实时画面');
       }
 
-      /* ---------- 渲染 ---------- */
-      function render(room, card, stale) {
+      /* ---------------- 数据 ---------------- */
+      function normalizeItems(list) {
+        return list.map((it) => ({
+          uid: it.uid,
+          name: it.uname || it.name || ('UID ' + it.uid),
+          face: it.face || '',
+          roomid: it.roomid,
+          title: it.title || '',
+          cover: it.cover || '',
+          online: typeof it.online === 'number' ? it.online : null,
+          area: it.area || '',
+          areaSub: it.areaSub || '',
+          liveTime: parseTime(it.liveTime)
+        })).sort((a, b) => (b.online || 0) - (a.online || 0));
+      }
+
+      function applyFollowSnapshot(data) {
+        state.account.mid = (data.account && data.account.mid) || MY_MID;
+        state.account.following = (data.account && data.account.following) || null;
+        state.items = normalizeItems(Array.isArray(data.live) ? data.live : []);
+        state.updatedAt = parseTime(data.updatedAt) || parseTime(data.serverTime) || 0;
+        state.stale = state.updatedAt ? (Date.now() - state.updatedAt > MAX_AGE) : true;
+        state.source = data.source || '';
+        state.index = 0;
+      }
+
+      function applyLegacy(data) {
+        const room = (data.room && data.room.code === 0) ? data.room.data : null;
+        const card = (data.card && data.card.code === 0) ? data.card.data : null;
+        if (!room) throw new Error('legacy payload empty');
+        const name = (card && card.card && card.card.name) || '雪绘Yukie';
+        const face = (card && card.card && card.card.face) || '';
         const isLive = Number(room.live_status) === 1;
-        const isOff = Number(room.live_status) === 0;
-        isStale = !!stale;
-
-        liveSince = isLive ? parseTime(room.live_time) : null;
-        setState(isLive ? 'live' : isOff ? 'off' : 'unknown');
-
-        if (isLive) {
-          refs.title.textContent = room.title || '正在直播';
-          refs.area.textContent = [room.parent_area_name, room.area_name].filter(Boolean).join(' · ') || '—';
-          refs.time.textContent = shortTime(liveSince);
-          refs.time.title = fullTime(liveSince);
-          refs.coverHeading.textContent = stale ? '缓存直播画面' : '当前直播画面';
-          document.title = '直播中 · 雪绘Yukie';
-        } else if (isOff) {
-          refs.title.textContent = '雪王暂时不在直播间，休息中';
-          const last = parseTime(room.live_time);
-          refs.area.textContent = [room.parent_area_name, room.area_name].filter(Boolean).join(' · ') || '上次分区 —';
-          refs.time.textContent = last ? shortTime(last) : '—';
-          refs.time.title = last ? fullTime(last) : '—';
-          refs.coverHeading.textContent = '上次直播画面';
-          document.title = '未开播 · 雪绘Yukie';
-        } else {
-          refs.title.textContent = room.title || '暂时无法确认直播状态';
-          refs.area.textContent = [room.parent_area_name, room.area_name].filter(Boolean).join(' · ') || '—';
-          refs.time.textContent = '—';
-          refs.coverHeading.textContent = room.title ? '最近直播画面' : '直播画面';
-          document.title = '雪绘Yukie · 直播状态';
-        }
-
-        /* 未开播时在线人数一定是 0，直接显示破折号比显示 0 更清楚 */
-        refs.popular.textContent = isOff ? '—' : formatCount(room.online);
-        refs.roomFollow.textContent = formatCount(room.attention);
-        refs.fans.textContent = formatCount(card && card.follower);
-
-        const cover = room.user_cover || room.keyframe || '';
-        if (cover) {
-          refs.cover.hidden = false;
-          if (refs.cover.getAttribute('src') !== cover) refs.cover.src = cover;
-          refs.cover.alt = room.title || '直播封面';
-        } else {
-          refs.cover.hidden = true;
-        }
-
-        refs.coverTitle.textContent = room.title || (isLive ? '标题暂未返回' : '暂无最近直播标题');
-        renderTags(room.tags);
-
-        tickClock();
-      }
-
-      function renderTags(tagText) {
-        refs.tags.replaceChildren();
-        const tags = String(tagText || '')
-          .split(/[,，]/)
-          .map((t) => t.trim())
-          .filter(Boolean)
-          .slice(0, 5);
-        tags.forEach((t) => {
-          const span = document.createElement('span');
-          span.className = 'tag';
-          span.textContent = t;
-          refs.tags.appendChild(span);
-        });
-      }
-
-      function tickClock() {
-        if (state === 'live' && liveSince) {
-          refs.dur.textContent = durationText(Date.now() - liveSince.getTime());
-        } else {
-          refs.dur.textContent = '—';
-        }
-        if (cachedOnly) {
-          refs.updated.textContent = '未获取到数据';
-        } else if (declined) {
-          refs.updated.textContent = '未获取到最新数据';
-        } else {
-          refs.updated.textContent = relativeText(Date.now() - dataStamp);
-        }
-      }
-
-      /* ---------- 缓存 ---------- */
-      function saveCache(room, card) {
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ room, card, ts: Date.now() }));
-        } catch (_) { /* 隐私模式忽略 */ }
-      }
-
-      function loadCache() {
-        try {
-          const raw = localStorage.getItem(CACHE_KEY);
-          if (!raw) return null;
-          const obj = JSON.parse(raw);
-          if (!obj || !obj.room || !obj.ts) return null;
-          return obj;
-        } catch (_) { return null; }
-      }
-
-      /* ---------- 请求 ---------- */
-      function fetchJson(url, timeout) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeout || 5000);
-        return fetch(url, {
-          signal: controller.signal,
-          credentials: 'omit',
-          headers: { Accept: 'application/json, text/plain, */*' }
-        }).then((r) => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).finally(() => clearTimeout(timer));
-      }
-
-      function jsonp(url, timeout) {
-        return new Promise((resolve, reject) => {
-          const cb = '__yukie_cb_' + Date.now() + Math.floor(Math.random() * 1e5);
-          const script = document.createElement('script');
-          const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP 超时')); }, timeout || 4500);
-
-          function cleanup() {
-            clearTimeout(timer);
-            try { delete window[cb]; } catch (_) { window[cb] = undefined; }
-            if (script.parentNode) script.parentNode.removeChild(script);
-          }
-
-          window[cb] = (data) => { cleanup(); resolve(data); };
-          script.onerror = () => { cleanup(); reject(new Error('JSONP 失败')); };
-          script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'jsonp=' + cb;
-          document.head.appendChild(script);
-        });
-      }
-
-      /* ---------- 快照 ---------- */
-      async function getSnapshot() {
-        /* 带上时间戳绕过 CDN 缓存，每次刷新都拿最新的一份 */
-        const res = await fetchJson(SNAPSHOT_URL + '?t=' + Date.now(), 7000);
-        if (!res || !res.room || !res.room.data) throw new Error('快照格式异常');
-        return res;
-      }
-
-      /* ---------- 直连（快照不可用时的第二级） ---------- */
-      async function getRoom() {
-        try {
-          const data = await fetchJson(ROOM_API);
-          if (data && data.code === 0) return data;
-        } catch (_) { /* 落到 JSONP */ }
-        const data = await jsonp(ROOM_API);
-        if (data && data.code === 0) return data;
-        throw new Error((data && data.message) || '直播接口返回异常');
-      }
-
-      async function getCard() {
-        try {
-          const data = await fetchJson(CARD_API);
-          if (data && data.code === 0) return data;
-        } catch (_) { /* 落到 JSONP */ }
-        const data = await jsonp(CARD_API);
-        if (data && data.code === 0) return data;
-        throw new Error('粉丝接口返回异常');
-      }
-
-      /* ---------- 主流程 ---------- */
-      function showError(text) {
-        if (!text) { refs.error.classList.remove('show'); return; }
-        refs.errorText.textContent = text;
-        refs.error.classList.add('show');
+        state.account.mid = MY_MID;
+        state.account.following = null;
+        state.items = isLive ? normalizeItems([{
+          uid: room.uid, uname: name, face: face,
+          roomid: room.room_id, title: room.title, cover: room.user_cover || room.keyframe,
+          online: room.online, area: room.parent_area_name, areaSub: room.area_name,
+          liveTime: room.live_time
+        }]) : [];
+        state.lastOffline = isLive ? null : { name, face, uid: room.uid, roomid: room.room_id };
+        state.updatedAt = parseTime(data.serverTime) || 0;
+        state.stale = state.updatedAt ? (Date.now() - state.updatedAt > MAX_AGE) : false;
+        state.source = 'legacy';
+        state.index = 0;
       }
 
       async function load(silent) {
-        if (!silent) { refs.app.classList.add('is-loading'); refs.refresh.disabled = true; }
-
-        /* 首屏先用本地缓存点亮数据，再等接口覆盖，避免十几秒空白 */
-        if (!dataStamp) {
-          const seed = loadCache();
-          if (seed) {
-            declined = true;
-            dataStamp = seed.ts;
-            render(seed.room, seed.card, true);
-          }
-        }
-
+        if (state.loading) return;
+        state.loading = true;
+        el.refreshBtn.classList.add('spin');
+        if (!silent) showError('');
+        let ok = false;
         try {
-          /* 一级：仓库快照（同域，国内也不受跨域影响） */
-          const snap = await getSnapshot();
-          const stamp = new Date(snap.serverTime).getTime();
-          const age = Number.isFinite(stamp) ? Math.max(0, Date.now() - stamp) : SNAPSHOT_MAX_AGE;
-          const room = snap.room.data || {};
-          const card = (snap.card && snap.card.data) || {};
-
-          declined = age > SNAPSHOT_MAX_AGE;
-          cachedOnly = false;
-          failStreak = 0;
-          dataStamp = Number.isFinite(stamp) ? stamp : Date.now();
-          saveCache(room, card);
-          showError(declined
-            ? '暂时没拿到最新的直播数据（定时抓取可能延迟或被拦了），现在显示的是上一次抓到的真实数据；播放器一直是实时画面。'
-            : '');
-          render(room, card, declined);
-        } catch (snapshotError) {
-          /* 二级：快照读不到（本地直接开文件、或仓库还没跑起来），退回直连接口 */
+          const snap = await fetchJson(DATA_URL, 8000);
+          if (snap && Array.isArray(snap.live)) {
+            applyFollowSnapshot(snap);
+            ok = true;
+          } else {
+            throw new Error('snapshot shape');
+          }
+        } catch (e1) {
           try {
-            const [roomRes, cardRes] = await Promise.allSettled([getRoom(), getCard()]);
-            if (roomRes.status !== 'fulfilled') throw roomRes.reason;
-            const room = roomRes.value.data || {};
-            const card = cardRes.status === 'fulfilled' ? (cardRes.value.data || {}) : {};
-
-            declined = false;
-            cachedOnly = false;
-            failStreak = 0;
-            dataStamp = Date.now();
-            saveCache(room, card);
-            showError('');
-            render(room, card, false);
-          } catch (error) {
-            /* 三级：本地缓存 → 四级：占位数据 */
-            declined = true;
-            failStreak += 1;
-            const cache = loadCache();
-            if (cache) {
-              cachedOnly = false;
-              dataStamp = cache.ts;
-              render(cache.room, cache.card, true);
-              showError('暂时没获取到直播数据，现在显示的是上一次缓存的真实数据；内嵌播放器仍是实时画面。');
-            } else {
-              cachedOnly = true;
-              dataStamp = Date.now();
-              const room = Object.assign({}, FALLBACK_ROOM, { live_status: -1 });
-              render(room, FALLBACK_CARD.data, true);
-              showError('暂时读不到直播数据，先展示上一次的公开数据；点「刷新状态」重试，或直接进入直播间确认最新情况。');
+            const legacy = await fetchJson(LEGACY_URL, 8000);
+            applyLegacy(legacy);
+            ok = true;
+          } catch (e2) {
+            if (!state.items.length) {
+              state.updatedAt = 0;
+              state.stale = true;
+              state.items = [];
             }
-          }
-        } finally {
-          refs.app.classList.remove('is-loading');
-          refs.refresh.disabled = false;
-          scheduleNext();
-        }
-      }
-
-      function scheduleNext() {
-        if (refreshTimer) clearTimeout(refreshTimer);
-        if (document.hidden) return;
-        const base = state === 'live' ? 60000 : 180000;
-        const delay = failStreak >= 2
-          ? Math.min(base * Math.pow(2, Math.min(failStreak - 1, 3)), 900000)
-          : base;
-        refreshTimer = setTimeout(() => load(true), delay);
-      }
-
-      function reloadPlayer() {
-        if (!refs.frame) return;
-        const base = refs.frame.getAttribute('src').split('?')[0];
-        refs.frame.src = base + '?roomId=' + ROOM_ID + '&danmaku=0&_=' + Date.now();
-      }
-
-      async function copyLink() {
-        try {
-          await navigator.clipboard.writeText(ROOM_URL);
-        } catch (_) {
-          const area = document.createElement('textarea');
-          area.value = ROOM_URL;
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          try { document.execCommand('copy'); } catch (e) { /* 放弃 */ }
-          document.body.removeChild(area);
-        }
-        const old = refs.copy.getAttribute('title');
-        refs.copy.setAttribute('title', '已复制直播间链接');
-        refs.copy.style.color = 'var(--gold)';
-        setTimeout(() => {
-          refs.copy.setAttribute('title', old);
-          refs.copy.style.color = '';
-        }, 1800);
-      }
-
-      /* ---------- 事件 ---------- */
-      refs.refresh.addEventListener('click', () => load(false));
-      refs.reload.addEventListener('click', reloadPlayer);
-      refs.copy.addEventListener('click', copyLink);
-
-      refs.cover.addEventListener('error', () => { refs.cover.hidden = true; });
-
-      /* 键盘快捷键：R 刷新状态 / C 复制直播间链接 / ? 提示 */
-      document.addEventListener('keydown', (event) => {
-        if (event.metaKey || event.ctrlKey || event.altKey) return;
-        const tag = ((event.target && event.target.tagName) || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        const key = event.key.toLowerCase();
-        if (key === 'r') { event.preventDefault(); load(false); }
-        else if (key === 'c') { event.preventDefault(); copyLink(); }
-        else if (event.key === '?') { event.preventDefault(); toast('R 刷新状态 · C 复制直播间链接'); }
-      });
-
-      window.addEventListener('message', (event) => {
-        let message = event.data;
-        if (typeof message === 'string') {
-          if (message.indexOf('playerOperation-') !== 0) return;
-          try { message = JSON.parse(message.slice('playerOperation-'.length)); } catch (_) { return; }
-        }
-        const v = message && message.value;
-        if (message && message.type === 'liveStateChange' && v && Number.isInteger(v.status)) {
-          if (v.status === 1) {
-            setState('live');
-            refs.updated.textContent = '播放器回报 · 直播中';
-          } else if (v.status === 0) {
-            setState('off');
-            refs.title.textContent = '雪王暂时不在直播间，休息中';
-            refs.time.textContent = '—';
-            refs.dur.textContent = '—';
-            document.title = '未开播 · 雪绘Yukie';
-            refs.updated.textContent = '播放器回报 · 当前关播';
+            showError('暂时没拿到直播数据：关注列表快照还没生成（需要仓库里配好抓取），现在显示的是空状态。');
           }
         }
-      });
+        state.loading = false;
+        el.refreshBtn.classList.remove('spin');
+        render(ok);
+      }
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          if (refreshTimer) clearTimeout(refreshTimer);
-          refreshTimer = null;
+      /* ---------------- 渲染 ---------------- */
+      function stampText() {
+        if (!state.updatedAt) {
+          el.stamp.classList.add('warn');
+          return '未获取到数据';
+        }
+        const age = Date.now() - state.updatedAt;
+        if (state.stale || age > MAX_AGE) {
+          el.stamp.classList.add('warn');
+          return '未获取到最新数据';
+        }
+        el.stamp.classList.remove('warn');
+        return clockOf(state.updatedAt) + ' 更新';
+      }
+
+      function render() {
+        el.accMid.textContent = state.account.mid || MY_MID;
+        el.accFollowing.textContent = state.account.following ? fmtNum(state.account.following) : '—';
+        el.liveCount.textContent = state.items.length ? state.items.length : '0';
+        el.rosterCount.textContent = state.items.length;
+        el.updatedAt.textContent = stampText();
+        el.aboutLive.textContent = state.items.length;
+        el.aboutUpdated.textContent = state.updatedAt ? clockOf(state.updatedAt) : '—';
+        el.aboutFollow.textContent = state.account.following ? fmtNum(state.account.following) : '—';
+
+        // 名单
+        el.rosterList.innerHTML = '';
+        el.rosterList.hidden = state.items.length === 0;
+        el.rosterEmpty.hidden = state.items.length > 0;
+
+        if (!state.items.length) {
+          const off = state.lastOffline;
+          if (off) {
+            el.rosterEmpty.innerHTML = '<p>关注的 ' + (state.account.following ? fmtNum(state.account.following) : '所有') +
+              ' 人里，现在没有人在播。<br>' +
+              '<span style="color:#ffc2d1">' + off.name + '</span> 当前未开播，抓取到开播后会出现在名单里。</p>';
+          } else {
+            el.rosterEmpty.innerHTML = '<p>还没有在播名单。<br>抓取到开播的主播后会自动出现在这里。</p>';
+          }
+        }
+
+        state.items.forEach((it, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'row';
+          btn.setAttribute('aria-current', String(i === state.index));
+          btn.innerHTML =
+            '<span class="row-face"><img loading="lazy" src="' + (it.face || '') + '" alt=""></span>' +
+            '<span class="row-text"><span class="row-name"></span><span class="row-sub"></span></span>' +
+            '<span class="row-hot">' + (it.online ? fmtNum(it.online) : '') + '</span>';
+          btn.querySelector('.row-name').textContent = it.name;
+          btn.querySelector('.row-sub').textContent = (it.area || '') + (it.areaSub ? ' · ' + it.areaSub : '');
+          btn.addEventListener('click', () => select(i, true));
+          el.rosterList.appendChild(btn);
+        });
+
+        // 右侧快捷切换
+        el.quickWrap.hidden = state.items.length <= 1;
+        el.quickChips.innerHTML = '';
+        state.items.forEach((it, i) => {
+          if (i === state.index) return;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.title = it.name;
+          const img = document.createElement('img');
+          img.loading = 'lazy';
+          img.src = it.face || '';
+          img.alt = '';
+          const txt = document.createElement('span');
+          txt.textContent = it.name;
+          chip.appendChild(img);
+          chip.appendChild(txt);
+          chip.addEventListener('click', () => select(i, true));
+          el.quickChips.appendChild(chip);
+        });
+
+        renderFocus();
+        renderDots();
+      }
+
+      function renderDots() {
+        const n = 2;
+        el.dots.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-current', String(i === page));
+          b.title = i === 0 ? '直播' : '小游戏';
+          b.setAttribute('aria-label', (i === 0 ? '第一屏：直播' : '第二屏：小游戏'));
+          b.addEventListener('click', () => goPage(i));
+          el.dots.appendChild(b);
+        }
+      }
+
+      function current() { return state.items[state.index] || null; }
+
+      function renderFocus() {
+        const it = current();
+        el.playerSlot.hidden = true;
+        el.focus.dataset.playing = 'false';
+        if (it) {
+          const art = it.cover || it.face || '';
+          el.focusBackdrop.src = it.face || art || '';
+          el.focusCover.classList.remove('broken');
+          el.focusCover.src = art;
+          el.infoFace.src = it.face || '';
+          el.infoName.textContent = it.name;
+          el.infoUid.textContent = 'UID ' + it.uid + ' · 房间 ' + it.roomid;
+          el.infoTitle.textContent = it.title || '（主播还没写标题）';
+          el.fArea.textContent = (it.area || '—') + (it.areaSub ? ' · ' + it.areaSub : '');
+          el.fTime.textContent = clockOf(it.liveTime);
+          el.fDur.textContent = durationOf(it.liveTime);
+          el.fOnline.textContent = it.online ? fmtNum(it.online) : '—';
+          el.mediaTagText.textContent = '直播中 · 人气 ' + (it.online ? fmtNum(it.online) : '—');
+          el.enterBtn.href = 'https://live.bilibili.com/' + it.roomid;
+          el.spaceBtn.href = 'https://space.bilibili.com/' + it.uid;
+          el.switchLabel.textContent = (state.index + 1) + ' / ' + state.items.length;
+          [el.prevBtn, el.nextBtn, el.expandBtn, el.enterBtn, el.spaceBtn, el.copyBtn].forEach(b => b.removeAttribute('disabled'));
         } else {
-          if (Date.now() - dataStamp > 90000) load(true);
-          else scheduleNext();
+          const off = state.lastOffline;
+          const portrait = (off && off.face) || 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqOfbfonmo3dptxYBfkcJO31n6f';
+          el.focusBackdrop.src = portrait;
+          el.focusCover.classList.remove('broken');
+          el.focusCover.src = portrait;
+          el.mediaTagText.textContent = '当前没有人在播';
+          el.infoName.textContent = off ? off.name : '暂无在播主播';
+          el.infoUid.textContent = off ? ('UID ' + off.uid + ' · 当前未开播') : '等数据抓取到位后自动更新';
+          el.infoTitle.textContent = off ? '现在没开播，先把这一页留着；下播了也不影响里面有谁在播。' : '还没有拿到在播名单，看看右上角的更新时间，或是刷新一下。';
+          el.fArea.textContent = '—';
+          el.fTime.textContent = '—';
+          el.fDur.textContent = '—';
+          el.fOnline.textContent = '—';
+          el.switchLabel.textContent = '0 / 0';
+          if (off) {
+            el.enterBtn.href = 'https://live.bilibili.com/' + off.roomid;
+            el.spaceBtn.href = 'https://space.bilibili.com/' + off.uid;
+            el.infoFace.src = off.face || '';
+          }
+          [el.prevBtn, el.nextBtn, el.expandBtn, el.copyBtn].forEach(b => b.setAttribute('disabled', 'disabled'));
         }
+      }
+
+      function select(i, scrollIntoView) {
+        if (!state.items.length) return;
+        state.index = (i + state.items.length) % state.items.length;
+        Array.from(el.rosterList.children).forEach((c, k) => {
+          c.setAttribute('aria-current', String(k === state.index));
+        });
+        renderFocus();
+        if (scrollIntoView) {
+          const child = el.rosterList.children[state.index];
+          if (child) child.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        }
+      }
+
+      /* ---------------- 播放器 ---------------- */
+      function openPlayer() {
+        const it = current();
+        if (!it) { toast('现在没有人在播，先不用打开画面'); return; }
+        el.liveFrame.src = 'https://www.bilibili.com/blackboard/live/live-mobile-playerV3.html?roomId=' + it.roomid + '&danmaku=0';
+        el.playerSlot.hidden = false;
+        el.focus.dataset.playing = 'true';
+      }
+
+      function closePlayer() {
+        el.playerSlot.hidden = true;
+        el.focus.dataset.playing = 'false';
+        el.liveFrame.src = 'about:blank';
+      }
+
+      /* ---------------- 翻页 ---------------- */
+      let page = 0;
+      let animating = false;
+
+      function goPage(n) {
+        page = Math.max(0, Math.min(1, n));
+        el.stage.style.transform = 'translateY(' + (-page * 100) + '%)';
+        Array.from(el.dots.children).forEach((b, i) => b.setAttribute('aria-current', String(i === page)));
+        animating = true;
+        setTimeout(() => { animating = false; }, 800);
+        if (page === 1) closePlayer();
+      }
+
+      function canScrollInside(target, dy) {
+        let node = target && target.closest ? target.closest('[data-scroll]') : null;
+        while (node) {
+          const style = getComputedStyle(node);
+          if ((node.scrollHeight - node.clientHeight > 2) && /auto|scroll/.test(style.overflowY)) {
+            if (dy > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 2) return true;
+            if (dy < 0 && node.scrollTop > 2) return true;
+          }
+          node = node.parentElement && node.parentElement.closest ? node.parentElement.closest('[data-scroll]') : null;
+        }
+        return false;
+      }
+
+      let wheelAcc = 0;
+      let wheelTimer = 0;
+
+      window.addEventListener('wheel', (e) => {
+        if (canScrollInside(e.target, e.deltaY)) return;
+        if (animating) { e.preventDefault(); return; }
+        wheelAcc += e.deltaY;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => { wheelAcc = 0; }, 420);
+        if (Math.abs(wheelAcc) > 46) {
+          e.preventDefault();
+          const dir = wheelAcc > 0 ? 1 : -1;
+          wheelAcc = 0;
+          if ((dir > 0 && page === 0) || (dir < 0 && page === 1)) goPage(page + dir);
+        }
+      }, { passive: false });
+
+      let touchY = null;
+      window.addEventListener('touchstart', (e) => {
+        touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (touchY === null) return;
+        if (canScrollInside(e.target, touchY - e.touches[0].clientY)) { touchY = null; return; }
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (touchY === null) return;
+        const dy = touchY - (e.changedTouches[0].clientY || touchY);
+        touchY = null;
+        if (Math.abs(dy) < 56) return;
+        if (dy > 0 && page === 0) goPage(1);
+        if (dy < 0 && page === 1) goPage(0);
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+        const k = e.key;
+        if (k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); goPage(page + 1); return; }
+        if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); goPage(page - 1); return; }
+        if (k === 'ArrowRight' || k === 'ArrowLeft') {
+          if (!state.items.length) return;
+          e.preventDefault();
+          select(state.index + (k === 'ArrowRight' ? 1 : -1), true);
+          return;
+        }
+        if (k === 'r' || k === 'R') { load(false); return; }
+        if (k === 'c' || k === 'C') { copyLink(); return; }
+        if (k === 'Escape' && state.playing !== false) closePlayer();
       });
 
-      /* ---------- 启动 ---------- */
-      setState('unknown');
-      tickClock();
-      load(false);
-      clockTimer = setInterval(tickClock, 20000);
-      window.addEventListener('pagehide', () => { if (clockTimer) clearInterval(clockTimer); });
+      /* ---------------- 交互绑定 ---------------- */
+      function copyLink() {
+        const it = current();
+        const url = it ? ('https://live.bilibili.com/' + it.roomid) : 'https://space.bilibili.com/' + MY_MID;
+        const done = () => toast('已复制：' + url);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, () => toast('复制失败，手动点「进入直播间」吧'));
+        } else {
+          toast('这个浏览器不支持自动复制，点「进入直播间」吧');
+        }
+      }
+
+      el.prevBtn.addEventListener('click', () => select(state.index - 1, true));
+      el.nextBtn.addEventListener('click', () => select(state.index + 1, true));
+      el.expandBtn.addEventListener('click', openPlayer);
+      el.closePlayer.addEventListener('click', closePlayer);
+      el.copyBtn.addEventListener('click', copyLink);
+      el.refreshBtn.addEventListener('click', () => load(false));
+      el.scrollHint.addEventListener('click', () => goPage(1));
+      el.scrollHint.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goPage(1); } });
+      el.topBtn.addEventListener('click', () => goPage(0));
+      el.focusCover.addEventListener('error', () => { el.focusCover.classList.add('broken'); });
+
+      // 定时刷新（每分钟检查一次过期状态）
+      setInterval(() => { el.updatedAt.textContent = stampText(); }, 60 * 1000);
+
+      render();
+      load(true);
+      if (new URLSearchParams(location.search).get('p') === '2') goPage(1);
+
+      // 调试用：?debug=1 时在底部显示溢出元素
+      if (new URLSearchParams(location.search).has('debug')) {
+        setTimeout(() => {
+          const box = document.createElement('div');
+          box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;background:#000d;color:#7fff9a;font:11px/1.5 monospace;padding:6px;max-width:100vw;word-break:break-all';
+          const w = document.documentElement.scrollWidth;
+          const over = Array.from(document.querySelectorAll('body *'))
+            .filter((n) => n.getBoundingClientRect().right > w - 1)
+            .slice(0, 8)
+            .map((n) => (n.id ? '#' + n.id : '.' + String(n.className).split(' ')[0]));
+          const cards = Array.from(document.querySelectorAll('.game-card'));
+          const info = cards.map((c) => {
+            const art = c.querySelector('.card-art');
+            const r = c.getBoundingClientRect();
+            const a = art ? art.getBoundingClientRect() : null;
+            return Math.round(r.height) + '/art' + (a ? Math.round(a.height) : 0);
+          }).join(' ');
+          box.textContent = 'scrollW=' + w + ' innerW=' + innerWidth + ' over=' + over.join(',') + ' | cards ' + info;
+          document.body.appendChild(box);
+        }, 300);
+      }
     })();
   </script>
 </body>
