@@ -1,0 +1,52 @@
+name: 收藏主播（Issue 触发）
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: pin-issue
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 应用收藏变更
+        id: apply
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node scripts/pins-from-issue.js
+
+      - name: 提交
+        id: commit
+        run: |
+          if git diff --quiet -- data/pins.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "tannoshi-bot"
+          git config user.email "120905307+Tannoshi@users.noreply.github.com"
+          git add data/pins.json
+          git commit -m "chore: 更新主播收藏（issue #${{ github.event.issue.number }}）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && break
+            sleep 5
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: 回复并关闭 Issue
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "已保存到 data/pins.json ✅"
+          gh issue close "${{ github.event.issue.number }}"

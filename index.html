@@ -397,6 +397,143 @@
 
     .roster-empty p { margin: 0; max-width: 240px; }
 
+    /* ---------- 搜索 ---------- */
+    .roster-search {
+      position: relative;
+      flex: 0 0 auto;
+      margin: 0 12px 8px;
+    }
+
+    .roster-search input {
+      width: 100%;
+      height: 34px;
+      padding: 0 30px 0 12px;
+      border: 1px solid rgba(255, 228, 236, .16);
+      border-radius: 10px;
+      background: rgba(12, 6, 16, .55);
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+
+    .roster-search input::placeholder { color: var(--faint); }
+    .roster-search input:focus { border-color: rgba(255, 111, 145, .55); background: rgba(12, 6, 16, .8); }
+    .roster-search input::-webkit-search-cancel-button { display: none; }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 228, 236, .12);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .search-clear:hover { background: rgba(255, 111, 145, .3); color: #fff; }
+
+    .search-results {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 8px 8px;
+      scrollbar-width: thin;
+    }
+
+    .search-results[hidden], .roster-list[hidden], .roster-empty[hidden] { display: none !important; }
+
+    .srow {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 6px 8px 6px 6px;
+      border: 1px solid rgba(255, 228, 236, .09);
+      border-radius: 11px;
+      background: rgba(255, 228, 236, .03);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .18s, border-color .18s;
+    }
+
+    .srow:hover { background: rgba(255, 111, 145, .1); border-color: rgba(255, 111, 145, .35); }
+
+    .srow-face {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2a1830;
+    }
+
+    .srow-text { min-width: 0; }
+    .srow-name {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .srow-sub {
+      display: block;
+      margin-top: 1px;
+      font-size: 10.5px;
+      color: var(--faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .srow-badge {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: .03em;
+    }
+    .srow-badge.on { color: #ffd7e2; background: rgba(255, 111, 145, .22); border: 1px solid rgba(255, 111, 145, .45); }
+    .srow-badge.off { color: var(--faint); border: 1px solid rgba(255, 228, 236, .14); }
+
+    .search-tip {
+      padding: 10px 8px 4px;
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+
+    .pin-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      margin-left: auto;
+      padding: 0;
+      border: 1px solid rgba(255, 228, 236, .18);
+      border-radius: 50%;
+      background: rgba(255, 228, 236, .05);
+      color: var(--gold);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform .2s, background .2s, border-color .2s;
+    }
+
+    .pin-btn:hover { transform: translateY(-1px); background: rgba(247, 217, 139, .16); border-color: rgba(247, 217, 139, .5); }
+    .pin-btn[data-pinned="true"] { background: rgba(247, 217, 139, .22); border-color: rgba(247, 217, 139, .6); }
+
     /* 右侧大区域：单个主播 */
     .focus {
       position: relative;
@@ -1150,8 +1287,12 @@
       .info-meta label { font-size: 9px; }
       .info-meta span { font-size: 11.5px; }
       .info-face { width: 46px; height: 46px; }
-      .info-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; margin-top: 9px; }
-      .btn { min-height: 40px; font-size: 12px; }
+      .info-actions { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 40px; gap: 7px; margin-top: 9px; }
+      .btn { min-height: 40px; font-size: 11.5px; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+      .quick-chips { overflow-x: hidden; }
+      .focus-info, .info-quick, .quick-chips, .info-actions, .info-meta, .info-id { min-width: 0; }
+      .chip { min-width: 0; }
+      .chip span { min-width: 0; }
 
       .media-tag { left: 12px; top: 12px; padding: 4px 10px; font-size: 10px; }
       .media-nav { padding: 10px 12px; }
@@ -1218,6 +1359,7 @@
       .game-card { flex: 0 0 auto; height: auto; min-height: 0; overflow: hidden; }
       .card-art { flex: 0 0 auto; min-height: 0; height: 118px; }
       .roster { min-height: 76px; }
+      .roster.searching { max-height: 54vh; }
       .about-card { overflow: visible; }
     }
 
@@ -1280,6 +1422,11 @@
               <h2>在播名单</h2>
               <span class="count" id="rosterCount">0</span>
             </div>
+            <div class="roster-search">
+              <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜主播名称或 UID…" aria-label="搜索关注的主播">
+              <button class="search-clear" id="searchClear" type="button" hidden aria-label="清空搜索">×</button>
+            </div>
+            <div class="search-results" id="searchResults" hidden data-scroll="y"></div>
             <div class="roster-list" id="rosterList" data-scroll="y"></div>
             <div class="roster-empty" id="rosterEmpty">正在读取在播名单…</div>
           </aside>
@@ -1323,6 +1470,7 @@
                   <h2 id="infoName">正在读取…</h2>
                   <p id="infoUid">—</p>
                 </div>
+                <button class="pin-btn" id="pinBtn" type="button" hidden title="收藏到仓库（每轮都会检查他的开播）" aria-label="收藏主播">☆</button>
               </div>
 
               <h3 class="info-title" id="infoTitle">正在读取在播名单…</h3>
@@ -1422,6 +1570,9 @@
       'use strict';
 
       const DATA_URL = 'data/live.json';
+      const PINS_URL = 'data/pins.json';
+      const FOLLOWS_URL = 'data/follows.json';
+      const REPO = 'Tannoshi/tannoshi.github.io';
       const LEGACY_URL = 'live.json';
       const MAX_AGE = 15 * 60 * 1000;   // 超过 15 分钟视为过期
       const MY_MID = 38482867;
@@ -1443,7 +1594,9 @@
         errorBox: $('errorBox'), errorText: $('errorText'), toast: $('toast'),
         scrollHint: $('scrollHint'), topBtn: $('topBtn'),
         aboutLive: $('aboutLive'), aboutUpdated: $('aboutUpdated'), aboutFollow: $('aboutFollow'),
-        quickWrap: $('quickWrap'), quickChips: $('quickChips')
+        quickWrap: $('quickWrap'), quickChips: $('quickChips'),
+        searchInput: $('searchInput'), searchClear: $('searchClear'), searchResults: $('searchResults'),
+        pinBtn: $('pinBtn')
       };
 
       const state = {
@@ -1454,7 +1607,11 @@
         stale: false,
         source: '',
         loading: false,
-        playing: false
+        playing: false,
+        follows: [],
+        pins: [],
+        query: '',
+        refsLoaded: false
       };
 
       /* ---------------- 工具 ---------------- */
@@ -1600,6 +1757,138 @@
         state.loading = false;
         el.refreshBtn.classList.remove('spin');
         render(ok);
+        if (!state.refsLoaded) {
+          state.refsLoaded = true;
+          loadRefs();
+        }
+      }
+
+      async function loadRefs() {
+        await Promise.all([
+          fetchJson(FOLLOWS_URL, 12000).then((f) => {
+            if (f && Array.isArray(f.list)) {
+              state.follows = f.list.filter((x) => x && typeof x.uid === 'number');
+            }
+            if (f && f.account && f.account.following && !state.account.following) {
+              state.account.following = f.account.following;
+            }
+          }).catch(() => {}),
+          fetchJson(PINS_URL, 8000).then((p) => {
+            if (p && Array.isArray(p.pins)) {
+              state.pins = p.pins
+                .filter((x) => x && Number(x.uid))
+                .map((x) => ({ uid: Number(x.uid), name: x.uname || ('UID ' + x.uid), face: x.face || '' }));
+            }
+          }).catch(() => {})
+        ]);
+        renderSearch();
+        render();
+      }
+
+      /* ---------------- 搜索与收藏 ---------------- */
+      const isLiveUid = (uid) => state.items.some((it) => Number(it.uid) === Number(uid));
+      const isPinned = (uid) => state.pins.some((p) => Number(p.uid) === Number(uid));
+
+      function liveIndexOf(uid) {
+        return state.items.findIndex((it) => Number(it.uid) === Number(uid));
+      }
+
+      function searchRow(p) {
+        const live = isLiveUid(p.uid);
+        const pinned = isPinned(p.uid);
+        const row = document.createElement('div');
+        row.className = 'srow';
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.innerHTML =
+          '<img class="srow-face" loading="lazy" alt="">' +
+          '<span class="srow-text"><span class="srow-name"></span><span class="srow-sub"></span></span>' +
+          '<button class="srow-pin" type="button"></button>';
+        row.querySelector('.srow-face').src = p.face || '';
+        row.querySelector('.srow-name').textContent = p.uname || ('UID ' + p.uid);
+        row.querySelector('.srow-sub').textContent = 'UID ' + p.uid + (live ? ' · 正在直播' : ' · 当前没查到开播');
+        const pin = row.querySelector('.srow-pin');
+        pin.textContent = pinned ? '★' : '☆';
+        pin.title = pinned ? '取消收藏' : '收藏（每轮都会检查他的开播）';
+        pin.style.cssText = 'width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,228,236,.18);background:rgba(255,228,236,.05);color:' +
+          (pinned ? '#f7d98b' : 'rgba(255,247,243,.55)') + ';font-size:13px;line-height:1;cursor:pointer;flex:0 0 auto';
+
+        pin.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          togglePin({ uid: p.uid, name: p.uname || ('UID ' + p.uid), face: p.face || '' });
+        });
+
+        row.addEventListener('click', () => {
+          const li = liveIndexOf(p.uid);
+          if (li >= 0) {
+            select(li, true);
+            toast('已切到 ' + (p.uname || p.uid));
+          } else {
+            toast('他当前没开播，点右侧 ☆ 收藏，之后每轮都会检查');
+          }
+        });
+
+        row.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); row.click(); }
+        });
+
+        return row;
+      }
+
+      function renderSearch() {
+        const q = state.query.trim().toLowerCase();
+        const on = q.length > 0;
+        const rosterBox = el.rosterList.closest('.roster');
+        el.searchClear.hidden = !on;
+        el.searchResults.hidden = !on;
+        el.rosterList.hidden = on || state.items.length === 0;
+        el.rosterEmpty.hidden = on || state.items.length > 0;
+        el.searchResults.innerHTML = '';
+        if (rosterBox) rosterBox.classList.toggle('searching', on);
+        if (!on) return;
+
+        if (!state.follows.length) {
+          el.searchResults.innerHTML = '<div class="search-tip">关注名单还没加载出来，稍等一下再搜。</div>';
+          return;
+        }
+
+        const digits = /^[0-9]+$/.test(q);
+        const hits = [];
+        for (let i = 0; i < state.follows.length && hits.length < 60; i++) {
+          const p = state.follows[i];
+          const name = String(p.uname || '').toLowerCase();
+          const uid = String(p.uid);
+          if (digits ? uid.indexOf(q) >= 0 : (name.indexOf(q) >= 0 || uid.indexOf(q) >= 0)) hits.push(p);
+        }
+
+        hits.sort((a, b) => (isLiveUid(b.uid) ? 1 : 0) - (isLiveUid(a.uid) ? 1 : 0) || (isPinned(b.uid) ? 1 : 0) - (isPinned(a.uid) ? 1 : 0));
+
+        if (!hits.length) {
+          el.searchResults.innerHTML = '<div class="search-tip">没搜到「' + q + '」。<br>关注列表里一共 ' + state.follows.length + ' 个主播，可以试名称片段或完整 UID。</div>';
+          return;
+        }
+
+        hits.forEach((p) => el.searchResults.appendChild(searchRow(p)));
+      }
+
+      function pinIssueUrl(action, p) {
+        const title = '[pin:' + action + ' uid=' + p.uid + '] ' + (action === 'add' ? '收藏 ' : '取消收藏 ') + p.name;
+        const body = '<!-- pin:' + action + ' uid=' + p.uid + ' -->\n主播：' + p.name + '\nUID：' + p.uid +
+          '\n\n提交后由 Actions 自动写入 data/pins.json，然后关闭这个 Issue。';
+        return 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      }
+
+      function togglePin(p) {
+        const pinned = isPinned(p.uid);
+        if (pinned) {
+          state.pins = state.pins.filter((x) => Number(x.uid) !== Number(p.uid));
+        } else {
+          state.pins.unshift({ uid: p.uid, name: p.name, face: p.face });
+        }
+        renderSearch();
+        renderFocus();
+        window.open(pinIssueUrl(pinned ? 'remove' : 'add', p), '_blank', 'noopener');
+        toast(pinned ? '已取消（去 GitHub 点 Submit 才写进仓库）' : '去 GitHub 点 Submit new issue，就写进仓库了');
       }
 
       /* ---------------- 渲染 ---------------- */
@@ -1681,6 +1970,7 @@
 
         renderFocus();
         renderDots();
+        renderSearch();
       }
 
       function renderDots() {
@@ -1721,6 +2011,11 @@
           el.spaceBtn.href = 'https://space.bilibili.com/' + it.uid;
           el.switchLabel.textContent = (state.index + 1) + ' / ' + state.items.length;
           [el.prevBtn, el.nextBtn, el.expandBtn, el.enterBtn, el.spaceBtn, el.copyBtn].forEach(b => b.removeAttribute('disabled'));
+          el.pinBtn.hidden = false;
+          const pinnedNow = isPinned(it.uid);
+          el.pinBtn.textContent = pinnedNow ? '★' : '☆';
+          el.pinBtn.dataset.pinned = String(pinnedNow);
+          el.pinBtn.title = pinnedNow ? '已收藏（点一下取消）' : '收藏到仓库（每轮都会检查他的开播）';
         } else {
           const off = state.lastOffline;
           const portrait = (off && off.face) || 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqOfbfonmo3dptxYBfkcJO31n6f';
@@ -1742,6 +2037,7 @@
             el.infoFace.src = off.face || '';
           }
           [el.prevBtn, el.nextBtn, el.expandBtn, el.copyBtn].forEach(b => b.setAttribute('disabled', 'disabled'));
+          el.pinBtn.hidden = true;
         }
       }
 
@@ -1868,6 +2164,35 @@
       el.expandBtn.addEventListener('click', openPlayer);
       el.closePlayer.addEventListener('click', closePlayer);
       el.copyBtn.addEventListener('click', copyLink);
+      el.pinBtn.addEventListener('click', () => {
+        const it = current();
+        if (!it) return;
+        togglePin({ uid: it.uid, name: it.name, face: it.face });
+      });
+
+      let searchTimer = 0;
+      el.searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          state.query = el.searchInput.value || '';
+          renderSearch();
+        }, 120);
+      });
+      el.searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          el.searchInput.value = '';
+          state.query = '';
+          renderSearch();
+          el.searchInput.blur();
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') e.stopPropagation();
+      });
+      el.searchClear.addEventListener('click', () => {
+        el.searchInput.value = '';
+        state.query = '';
+        renderSearch();
+        el.searchInput.focus();
+      });
       el.refreshBtn.addEventListener('click', () => load(false));
       el.scrollHint.addEventListener('click', () => goPage(1));
       el.scrollHint.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goPage(1); } });
@@ -1879,6 +2204,8 @@
 
       render();
       load(true);
+      const qInit = new URLSearchParams(location.search).get('q');
+      if (qInit) { el.searchInput.value = qInit; state.query = qInit; }
       if (new URLSearchParams(location.search).get('p') === '2') goPage(1);
 
       // 调试用：?debug=1 时在底部显示溢出元素

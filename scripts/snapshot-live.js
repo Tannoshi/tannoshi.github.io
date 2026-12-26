@@ -21,6 +21,7 @@ const FOLLOWS = path.join(ROOT, 'data', 'follows.json');
 const WATCH = path.join(ROOT, 'data', 'watch.json');
 const STATE = path.join(ROOT, 'data', 'state.json');
 const OUT = path.join(ROOT, 'data', 'live.json');
+const PINS = path.join(ROOT, 'data', 'pins.json');
 
 const SLICE = Number(process.env.SLICE || 300);
 const CONC = Number(process.env.CONC || 3);
@@ -131,11 +132,15 @@ function toEpochMs(v) {
 
   const watch = readJson(WATCH, { uids: [], seen: {} });
   const state = readJson(STATE, { sweepIndex: 0, runs: 0 });
+  const pinFile = readJson(PINS, { pins: [] });
+  const pinUids = (Array.isArray(pinFile.pins) ? pinFile.pins : [])
+    .map((p) => Number(p && p.uid))
+    .filter((uid) => uid && meta.has(uid));
 
   const now = Date.now();
   const watchUids = (watch.uids || []).filter((uid) => meta.has(uid) && now - ((watch.seen || {})[uid] || 0) < WATCH_TTL);
 
-  const watchSet = new Set(watchUids);
+  const watchSet = new Set(watchUids.concat(pinUids));
   const rest = [];
   for (const uid of meta.keys()) {
     if (!watchSet.has(uid)) rest.push(uid);
@@ -145,8 +150,8 @@ function toEpochMs(v) {
   const sweepIndex = (state.sweepIndex || 0) % totalSlices;
   const slice = rest.slice(sweepIndex * SLICE, (sweepIndex + 1) * SLICE);
 
-  const targets = watchUids.concat(slice);
-  console.error(`[info] 热名单 ${watchUids.length} + 切片 ${sweepIndex + 1}/${totalSlices} 组 ${slice.length} 人 = 共查 ${targets.length} 个`);
+  const targets = Array.from(new Set(pinUids.concat(watchUids, slice)));
+  console.error(`[info] 收藏 ${pinUids.length} + 热名单 ${watchUids.length} + 切片 ${sweepIndex + 1}/${totalSlices} 组 ${slice.length} 人 = 共查 ${targets.length} 个`);
 
   await getBuvid();
 
@@ -228,6 +233,7 @@ function toEpochMs(v) {
     },
     coverage: {
       watch: nextWatchFiltered.length,
+      pins: pinUids.length,
       slice: slice.length,
       sweep: { index: sweepIndex + 1, total: totalSlices },
       polled: STAT.ok,
