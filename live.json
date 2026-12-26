@@ -4,24 +4,24 @@
     "data": {
       "uid": 56748733,
       "room_id": 21756924,
-      "live_status": 1,
+      "live_status": 0,
       "title": "我爱刑侦！！冲冲2000舰！",
-      "live_time": "2026-12-27 00:49:11",
+      "live_time": "0000-00-00 00:00:00",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 455053,
-      "attention": 489721,
+      "online": 0,
+      "attention": 489839,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg",
-      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe12270145000021756924yow2qw.jpg"
+      "keyframe": ""
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 489721
+      "follower": 489839
     }
   },
-  "serverTime": "2026-12-26T17:50:19.024Z",
+  "serverTime": "2026-12-26T21:06:53.443Z",
   "source": "github-actions"
 }
