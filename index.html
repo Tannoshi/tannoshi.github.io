@@ -1239,9 +1239,9 @@
           refs.dur.textContent = '—';
         }
         if (cachedOnly) {
-          refs.updated.textContent = '未取到数据';
+          refs.updated.textContent = '未获取到数据';
         } else if (declined) {
-          refs.updated.textContent = '快照延迟 · ' + relativeText(Date.now() - dataStamp);
+          refs.updated.textContent = '未获取到最新数据';
         } else {
           refs.updated.textContent = relativeText(Date.now() - dataStamp);
         }
@@ -1360,7 +1360,7 @@
           dataStamp = Number.isFinite(stamp) ? stamp : Date.now();
           saveCache(room, card);
           showError(declined
-            ? '这份数据快照是 ' + relativeText(age) + '的（GitHub 定时任务可能被延迟），内容仍是真实的直播数据；播放器一直是实时画面。'
+            ? '暂时没拿到最新的直播数据（定时抓取可能延迟或被拦了），现在显示的是上一次抓到的真实数据；播放器一直是实时画面。'
             : '');
           render(room, card, declined);
         } catch (snapshotError) {
@@ -1387,7 +1387,7 @@
               cachedOnly = false;
               dataStamp = cache.ts;
               render(cache.room, cache.card, true);
-              showError('暂时读不到直播数据（快照未部署或接口受限），页面上显示的是 ' + relativeText(Date.now() - cache.ts) + '缓存的真实数据；内嵌播放器仍是实时画面。');
+              showError('暂时没获取到直播数据，现在显示的是上一次缓存的真实数据；内嵌播放器仍是实时画面。');
             } else {
               cachedOnly = true;
               dataStamp = Date.now();
