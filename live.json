@@ -5,23 +5,23 @@
       "uid": 56748733,
       "room_id": 21756924,
       "live_status": 1,
-      "title": "一起看西游记后传！冲冲2000舰！",
-      "live_time": "2026-12-27 21:20:29",
+      "title": "我爱刑侦！冲冲2000舰！",
+      "live_time": "2026-12-28 00:49:23",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 509158,
-      "attention": 490671,
+      "online": 447826,
+      "attention": 490949,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg",
-      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe12272150000021756924c9vhmq.jpg"
+      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe122802350000217569245cg72q.jpg"
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 490671
+      "follower": 490949
     }
   },
-  "serverTime": "2026-12-27T13:50:28.641Z",
+  "serverTime": "2026-12-27T18:37:18.356Z",
   "source": "github-actions"
 }
