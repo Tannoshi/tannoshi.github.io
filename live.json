@@ -4,24 +4,24 @@
     "data": {
       "uid": 56748733,
       "room_id": 21756924,
-      "live_status": 0,
-      "title": "我爱种田！冲冲2000舰！",
-      "live_time": "0000-00-00 00:00:00",
+      "live_status": 1,
+      "title": "阳间版我爱种田！冲冲2000舰！",
+      "live_time": "2026-12-28 16:21:59",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 0,
-      "attention": 491110,
+      "online": 367206,
+      "attention": 491322,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg",
-      "keyframe": ""
+      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe12281756000021756924qrb8ug.jpg"
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 491110
+      "follower": 491322
     }
   },
-  "serverTime": "2026-12-28T02:22:03.743Z",
+  "serverTime": "2026-12-28T09:58:46.737Z",
   "source": "github-actions"
 }
