@@ -5,23 +5,23 @@
       "uid": 56748733,
       "room_id": 21756924,
       "live_status": 1,
-      "title": "雪GN提名！舰礼最后2天啦~",
-      "live_time": "2026-12-30 16:30:51",
+      "title": "我爱刑侦！舰礼最后1天啦~",
+      "live_time": "2026-12-31 00:51:07",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 434210,
-      "attention": 494174,
+      "online": 458603,
+      "attention": 495060,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/5d41ba3309679f3057d8badc031b8f2bc858c0a0.jpg",
-      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe12301915000021756924b8kxba.jpg"
+      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe12310231000021756924c4f8s1.jpg"
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 494174
+      "follower": 495060
     }
   },
-  "serverTime": "2026-12-30T11:21:16.506Z",
+  "serverTime": "2026-12-30T18:34:16.807Z",
   "source": "github-actions"
 }
