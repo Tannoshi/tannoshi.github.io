@@ -4,24 +4,24 @@
     "data": {
       "uid": 56748733,
       "room_id": 21756924,
-      "live_status": 0,
-      "title": "一起看阿B跨年晚会！！舰礼最后1天啦",
-      "live_time": "0000-00-00 00:00:00",
+      "live_status": 1,
+      "title": "我爱刑侦！！",
+      "live_time": "2027-01-02 00:15:01",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 0,
-      "attention": 495292,
-      "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/b02bf39531c8671580f09d2d90eb1b2bc92a062e.jpg",
-      "keyframe": ""
+      "online": 457220,
+      "attention": 495246,
+      "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/340a4f98449cd529e40f6465d6f2f9ca94418d00.jpg",
+      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe01020051000021756924ec19ea.jpg"
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 495292
+      "follower": 495246
     }
   },
-  "serverTime": "2027-01-01T08:40:04.460Z",
+  "serverTime": "2027-01-01T16:55:04.175Z",
   "source": "github-actions"
 }
