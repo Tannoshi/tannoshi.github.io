@@ -11,7 +11,7 @@
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
       "online": 0,
-      "attention": 495361,
+      "attention": 495292,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/b02bf39531c8671580f09d2d90eb1b2bc92a062e.jpg",
       "keyframe": ""
     }
@@ -19,9 +19,9 @@
   "card": {
     "code": 0,
     "data": {
-      "follower": 495361
+      "follower": 495292
     }
   },
-  "serverTime": "2027-01-01T01:26:07.159Z",
+  "serverTime": "2027-01-01T08:40:04.460Z",
   "source": "github-actions"
 }
