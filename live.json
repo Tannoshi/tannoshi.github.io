@@ -4,24 +4,24 @@
     "data": {
       "uid": 56748733,
       "room_id": 21756924,
-      "live_status": 1,
-      "title": "初见魔裁！让我来看看风味推理！",
-      "live_time": "2027-01-02 16:54:47",
+      "live_status": 0,
+      "title": "联动开飞机！",
+      "live_time": "0000-00-00 00:00:00",
       "parent_area_name": "单机游戏",
       "area_name": "其他单机",
       "tags": "雪绘Yukie,看番,游戏",
-      "online": 365860,
-      "attention": 495189,
+      "online": 0,
+      "attention": 495184,
       "user_cover": "https://i0.hdslb.com/bfs/live/new_room_cover/8e37bb34767511eae1c7e0492ab070e28928f048.jpg",
-      "keyframe": "https://i0.hdslb.com/bfs/live-key-frame/keyframe01021736000021756924b8djnj.jpg"
+      "keyframe": ""
     }
   },
   "card": {
     "code": 0,
     "data": {
-      "follower": 495189
+      "follower": 495184
     }
   },
-  "serverTime": "2027-01-02T09:39:44.407Z",
+  "serverTime": "2027-01-02T16:35:01.962Z",
   "source": "github-actions"
 }
